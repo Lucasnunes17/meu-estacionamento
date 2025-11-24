@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WestPark - Finalizar Pagamento</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS Variables - Consistente com o site principal */
+        :root {
+            --primary-color: #ff0000;
+            --primary-hover: #b30000;
+            --secondary-color: #6c757d;
+            --secondary-hover: #5a6268;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            --dark-color: #343a40;
+            --light-color: #f8f9fa;
+            --white: #ffffff;
+            --black: #212529;
+            --gray-color: #6c757d;
+            
+            --font-main: 'Roboto', sans-serif;
+            --font-heading: 'Montserrat', sans-serif;
+            
+            --transition: all 0.3s ease-in-out;
+            --shadow-sm: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+            --shadow-md: 0 0.5rem 1rem rgba(0,0,0,0.1);
+            --shadow-lg: 0 1rem 3rem rgba(0,0,0,0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-main);
+        }
+
+        body {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header - Consistente com o site principal */
+        .header {
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--primary-color);
+            box-shadow: var(--shadow-md);
+            z-index: 1000;
+            padding: 10px 0;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--white);
+            text-decoration: none;
+        }
+
+        .logo i {
+            margin-right: 8px;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--white);
+            text-decoration: none;
+            padding: 8px 15px;
+            font-weight: 500;
+            font-size: 1rem;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 3px;
+            left: 50%;
+            transform: translateX(-50%) scaleX(0);
+            width: 0;
+            height: 2px;
+            background-color: var(--white);
+            transition: var(--transition);
+        }
+
+        .nav-link:hover::after {
+            width: 70%;
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        .menu-buttons {
+            display: flex;
+            gap: 10px;
+            margin-left: 20px;
+        }
+
+        .menu-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 18px;
+            border-radius: 5px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .login-btn {
+            background-color: transparent;
+            color: var(--white);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .signup-btn {
+            background-color: var(--white);
+            color: var(--primary-color);
+        }
+
+        .contact-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 38px;
+            padding: 0 20px;
+            border-radius: 20px;
+            background: var(--white);
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            margin-left: 10px;
+            transition: var(--transition);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .contact-btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: scale(1.05);
+        }
+
+        .user-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            color: var(--white);
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            margin-left: 15px;
+            font-size: 16px;
+        }
+
+        /* User Profile Panel Styles - Adicionado para consistência */
+        .user-profile-panel {
+            position: absolute;
+            top: 60px;
+            right: 15px;
+            width: 300px;
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            overflow: hidden;
+            display: none;
+            animation: slideIn 0.2s ease-out;
+        }
+
+        .profile-header {
+            background: var(--primary-color);
+            padding: 15px;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .profile-info h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .profile-info p {
+            margin: 4px 0 0;
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .profile-body {
+            padding: 15px;
+        }
+
+        .profile-section {
+            margin-bottom: 18px;
+        }
+
+        .profile-section h4 {
+            font-size: 13px;
+            color: var(--dark-color);
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+
+        .profile-section h4 i {
+            color: var(--primary-color);
+        }
+
+        .profile-details {
+            display: grid;
+            gap: 10px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--gray-color);
+        }
+
+        .detail-item i {
+            width: 18px;
+            color: var(--primary-color);
+        }
+
+        .profile-footer {
+            padding: 12px 15px;
+            background: var(--light-color);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .profile-btn {
+            padding: 7px 14px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            transition: var(--transition);
+        }
+
+        .profile-btn.primary {
+            background: var(--primary-color);
+            color: var(--white);
+        }
+
+        .profile-btn.primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .profile-btn.secondary {
+            background: var(--light-color);
+            color: var(--dark-color);
+            border: 1px solid #ced4da;
+        }
+
+        .profile-btn.secondary:hover {
+            background: var(--white);
+        }
+
+        .close-profile {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: var(--white);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 12px;
+        }
+
+        .close-profile:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .user-btn.active {
+            background: var(--white);
+            color: var(--primary-color);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Progress Steps */
+        .progress-container {
+            display: flex;
+            justify-content: center;
+            margin: 40px 0;
+        }
+
+        .progress-steps {
+            display: flex;
+            align-items: center;
+            width: 80%;
+            max-width: 600px;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            flex: 1;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-bottom: 10px;
+            z-index: 2;
+        }
+
+        .step.active .step-number {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .step-text {
+            font-size: 0.9rem;
+            color: #666;
+            text-align: center;
+        }
+
+        .step.active .step-text {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .step-connector {
+            flex: 1;
+            height: 2px;
+            background-color: #e0e0e0;
+            margin: 0 10px;
+        }
+
+        .step.completed + .step-connector {
+            background-color: var(--success-color);
+        }
+
+        /* Main Content */
+        .payment-content {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .payment-form-container {
+            flex: 1.5;
+            background: var(--white);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .order-summary {
+            flex: 1;
+            background: var(--white);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            align-self: flex-start;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--dark-color);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            font-weight: 700;
+            font-family: var(--font-heading);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #444;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            font-family: var(--font-main);
+        }
+
+        .form-input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.1);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* Payment Methods */
+        .payment-methods {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .payment-method {
+            flex: 1;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .payment-method:hover {
+            border-color: var(--primary-color);
+        }
+
+        .payment-method.selected {
+            border-color: var(--primary-color);
+            background-color: #fff5f5;
+        }
+
+        .payment-method i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .payment-method.selected i {
+            color: var(--primary-color);
+        }
+
+        .method-name {
+            font-weight: 500;
+        }
+
+        /* Order Summary */
+        .order-details {
+            margin-bottom: 25px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .order-item .label {
+            color: var(--gray-color);
+        }
+
+        .order-item .value {
+            font-weight: 500;
+        }
+
+        .order-total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        /* Security Badge */
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            color: var(--success-color);
+            font-weight: 500;
+        }
+
+        /* Buttons */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-family: var(--font-main);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            margin-top: 20px;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #555;
+            margin-top: 15px;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        /* Footer - Consistente com o site principal */
+        .footer {
+            background: var(--dark-color);
+            color: var(--white);
+            padding: 4rem 0 2rem;
+            position: relative;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            margin-bottom: 2.5rem;
+        }
+
+        .footer-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1.2rem;
+            color: var(--white);
+            position: relative;
+            padding-bottom: 0.4rem;
+            font-weight: 600;
+            font-family: var(--font-heading);
+        }
+
+        .footer-section h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 35px;
+            height: 2px;
+            background: var(--primary-color);
+            border-radius: 1px;
+        }
+
+        .footer-section p, .footer-section ul {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.7rem;
+        }
+
+        .footer-section ul li i {
+            margin-right: 8px;
+            color: var(--primary-color);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            color: var(--white);
+            transition: var(--transition);
+            font-size: 1.1rem;
+        }
+
+        .social-links a:hover {
+            background: var(--primary-color);
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+        }
+
+        /* Benefícios */
+        .benefits {
+            margin-top: 25px;
+        }
+
+        .benefits h3 {
+            margin: 20px 0 15px;
+            color: var(--dark-color);
+            font-family: var(--font-heading);
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .feature i {
+            color: var(--success-color);
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .payment-content {
+                flex-direction: column;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .payment-methods {
+                flex-direction: column;
+            }
+            
+            .progress-steps {
+                width: 100%;
+            }
+            
+            .step-text {
+                font-size: 0.8rem;
+            }
+
+            .nav {
+                display: none;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .menu-buttons {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header & Navigation - Consistente com o site principal -->
+    <header class="header">
+        <div class="header-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-parking"></i>
+                <span>WestPark</span>
+            </a>
+            
+            <nav class="nav">
+                <ul class="nav-links">
+                    <li><a href="index.html#home" class="nav-link">Início</a></li>
+                    <li><a href="index.html#mapa" class="nav-link">Mapa</a></li>
+                    <li><a href="index.html#planos" class="nav-link">Planos</a></li>
+                    <li><a href="index.html#contato" class="nav-link">Contato</a></li>
+                </ul>
+                
+                <div class="menu-buttons">
+                    <a href="login.html" class="menu-btn login-btn" id="loginBtn">Entrar</a>
+                    <a href="registration.html" class="menu-btn signup-btn" id="signupBtn">Cadastrar</a>
+                    
+                    <button class="contact-btn" onclick="location.href='index.html#contato'">
+                        Contato
+                    </button>
+
+                    <button class="user-btn" id="userBtn">
+                        <i class="fas fa-user"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- User Profile Panel - Adicionado para consistência -->
+    <div class="user-profile-panel" id="userProfilePanel">
+        <button class="close-profile" id="closeProfile">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="profile-info">
+                <h3 id="panelUserName"></h3>
+                <p id="panelUserEmail"></p>
+            </div>
+        </div>
+        <div class="profile-body">
+            <div class="profile-section">
+                <h4><i class="fas fa-id-card"></i> Informações Pessoais</h4>
+                <div class="profile-details">
+                    <div class="detail-item">
+                        <i class="fas fa-phone"></i>
+                        <span id="panelUserPhone"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-id-card"></i>
+                        <span id="panelUserCPF"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-car"></i>
+                        <span id="panelUserVehicle"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile-section">
+                <h4><i class="fas fa-receipt"></i> Assinatura Atual</h4>
+                <div class="profile-details">
+                    <div class="detail-item">
+                        <i class="fas fa-tag"></i>
+                        <span id="panelSubscriptionPlan"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <span id="panelSubscriptionValidUntil"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-parking"></i>
+                        <span id="panelAvailableSpots"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile-section">
+                <h4><i class="fas fa-history"></i> Última Reserva</h4>
+                <div class="profile-details">
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span id="panelLastReservationSpot"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span id="panelLastReservationDate"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <span id="panelLastReservationTime"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="profile-footer">
+            <button class="profile-btn secondary">
+                <i class="fas fa-cog"></i> Configurações
+            </button>
+            <button class="profile-btn primary" id="logoutPanelBtn">
+                <i class="fas fa-sign-out-alt"></i> Sair
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Progress Steps -->
+        <div class="progress-container">
+            <div class="progress-steps">
+                <div class="step completed">
+                    <div class="step-number">1</div>
+                    <div class="step-text">Plano</div>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step completed">
+                    <div class="step-number">2</div>
+                    <div class="step-text">Dados</div>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step active">
+                    <div class="step-number">3</div>
+                    <div class="step-text">Pagamento</div>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-text">Confirmação</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="payment-content">
+            <!-- Payment Form -->
+            <div class="payment-form-container">
+                <h2 class="section-title">Pagamento</h2>
+                
+                <div class="payment-methods">
+                    <div class="payment-method selected" data-method="credit">
+                        <i class="fab fa-cc-visa"></i>
+                        <div class="method-name">Cartão de Crédito</div>
+                    </div>
+                    <div class="payment-method" data-method="pix">
+                        <i class="fab fa-pix"></i>
+                        <div class="method-name">PIX</div>
+                    </div>
+                    <div class="payment-method" data-method="boleto">
+                        <i class="fas fa-barcode"></i>
+                        <div class="method-name">Boleto</div>
+                    </div>
+                </div>
+
+                <!-- Formulário de Cartão de Crédito (visível por padrão) -->
+                <form id="credit-card-form" class="payment-form">
+                    <div class="form-group">
+                        <label class="form-label">Número do Cartão</label>
+                        <input type="text" class="form-input" placeholder="0000 0000 0000 0000" maxlength="19" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Validade</label>
+                            <input type="text" class="form-input" placeholder="MM/AA" maxlength="5" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CVV</label>
+                            <input type="text" class="form-input" placeholder="000" maxlength="3" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Nome no Cartão</label>
+                        <input type="text" class="form-input" placeholder="Como está no cartão" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">CPF do Titular</label>
+                        <input type="text" class="form-input" placeholder="000.000.000-00" maxlength="14" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Parcelas</label>
+                        <select class="form-input" required>
+                            <option value="">Selecione as parcelas</option>
+                            <option>1x de R$ 200,00 sem juros</option>
+                            <option>2x de R$ 100,00 sem juros</option>
+                            <option>3x de R$ 66,67 sem juros</option>
+                            <option>4x de R$ 50,00 sem juros</option>
+                            <option>5x de R$ 40,00 sem juros</option>
+                        </select>
+                    </div>
+                </form>
+
+                <!-- Formulário PIX (oculto por padrão) -->
+                <form id="pix-form" class="payment-form" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">Chave PIX</label>
+                        <input type="text" class="form-input" value="contato@westpark.com.br" readonly>
+                    </div>
+                    <div class="form-group">
+                        <p>Para finalizar seu pagamento via PIX:</p>
+                        <ol style="padding-left: 20px; margin-top: 10px;">
+                            <li>Copie a chave PIX acima</li>
+                            <li>Abra seu aplicativo de banco</li>
+                            <li>Selecione a opção PIX</li>
+                            <li>Cole a chave e confirme o pagamento</li>
+                        </ol>
+                    </div>
+                </form>
+
+                <!-- Formulário Boleto (oculto por padrão) -->
+                <form id="boleto-form" class="payment-form" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">Código do Boleto</label>
+                        <input type="text" class="form-input" value="23793.38128 60001.277409 89001.401300 6 90910000020000" readonly>
+                    </div>
+                    <div class="form-group">
+                        <p>Para finalizar seu pagamento via Boleto:</p>
+                        <ol style="padding-left: 20px; margin-top: 10px;">
+                            <li>Copie o código do boleto acima</li>
+                            <li>Abra seu aplicativo de banco</li>
+                            <li>Selecione a opção pagar boleto</li>
+                            <li>Cole o código e confirme o pagamento</li>
+                            <li>Seu plano será ativado após a confirmação do pagamento (até 3 dias úteis)</li>
+                        </ol>
+                    </div>
+                </form>
+
+                <button type="button" class="btn btn-primary" id="pay-button">Pagar Agora</button>
+                <button type="button" class="btn btn-secondary" onclick="history.back()">Voltar</button>
+
+                <div class="security-badge">
+                    <i class="fas fa-lock"></i>
+                    <span>Pagamento 100% seguro e criptografado</span>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="order-summary">
+                <h2 class="section-title">Resumo do Pedido</h2>
+                
+                <div class="order-details">
+                    <div class="order-item">
+                        <span class="label">Plano</span>
+                        <span class="value">Mensal</span>
+                    </div>
+                    <div class="order-item">
+                        <span class="label">Período</span>
+                        <span class="value">30 dias</span>
+                    </div>
+                    <div class="order-item">
+                        <span class="label">Vaga</span>
+                        <span class="value">Fixa Coberta</span>
+                    </div>
+                    <div class="order-item">
+                        <span class="label">Subtotal</span>
+                        <span class="value">R$ 200,00</span>
+                    </div>
+                    <div class="order-item">
+                        <span class="label">Taxa</span>
+                        <span class="value">R$ 0,00</span>
+                    </div>
+                    <div class="order-item">
+                        <span class="label">Desconto</span>
+                        <span class="value">-R$ 20,00</span>
+                    </div>
+                </div>
+
+                <div class="order-total">
+                    <span class="label">Total</span>
+                    <span class="value">R$ 180,00</span>
+                </div>
+
+                <div class="benefits">
+                    <h3>Seu plano inclui:</h3>
+                    <div class="feature">
+                        <i class="fas fa-check"></i>
+                        <span>Vaga garantida 24/7</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-check"></i>
+                        <span>Lavagem semanal inclusa</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-check"></i>
+                        <span>Suporte prioritário</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-check"></i>
+                        <span>Sem taxa de cancelamento</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer - Consistente com o site principal -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>WestPark</h3>
+                    <p>Oferecendo soluções inteligentes de estacionamento para facilitar seu dia a dia.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Links Rápidos</h3>
+                    <ul>
+                        <li><a href="index.html#home"><i class="fas fa-chevron-right"></i> Início</a></li>
+                        <li><a href="index.html#mapa"><i class="fas fa-chevron-right"></i> Mapa</a></li>
+                        <li><a href="index.html#planos"><i class="fas fa-chevron-right"></i> Planos</a></li>
+                        <li><a href="index.html#contato"><i class="fas fa-chevron-right"></i> Contato</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Suporte</h3>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> FAQ</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Política de Privacidade</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Termos de Uso</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Trabalhe Conosco</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2023 WestPark - Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Variável global para armazenar o ID do usuário
+        let currentUserId = null;
+
+        // Função para debug do localStorage
+        function debugLocalStorage() {
+            console.log('🔍 DEBUG LOCALSTORAGE:');
+            console.log('isLoggedIn:', localStorage.getItem('isLoggedIn'));
+            console.log('userName:', localStorage.getItem('userName'));
+            console.log('userEmail:', localStorage.getItem('userEmail'));
+            console.log('userId:', localStorage.getItem('userId'));
+            console.log('Tipo do userId:', typeof localStorage.getItem('userId'));
+            
+            // Verificar todas as chaves no localStorage
+            console.log('📋 Todas as chaves no localStorage:');
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                console.log(`  ${key}:`, localStorage.getItem(key));
+            }
+        }
+
+        // Função para verificar o status de login
+        function checkLoginStatus() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userName = localStorage.getItem('userName');
+            const userId = localStorage.getItem('userId');
+            const loginBtn = document.getElementById('loginBtn');
+            const signupBtn = document.getElementById('signupBtn');
+            const userBtn = document.getElementById('userBtn');
+
+            console.log('🔍 checkLoginStatus - userId:', userId);
+            console.log('🔍 checkLoginStatus - Tipo do userId:', typeof userId);
+
+            if (isLoggedIn && userName && userId) {
+                if (loginBtn) loginBtn.style.display = 'none';
+                if (signupBtn) signupBtn.style.display = 'none';
+                if (userBtn) userBtn.style.display = 'flex';
+
+                // Preencher informações do perfil
+                if (document.getElementById('panelUserName')) {
+                    document.getElementById('panelUserName').textContent = userName;
+                    document.getElementById('panelUserEmail').textContent = localStorage.getItem('userEmail') || 'Email não cadastrado';
+                    document.getElementById('panelUserPhone').textContent = localStorage.getItem('userPhone') || 'Telefone não cadastrado';
+                    document.getElementById('panelUserCPF').textContent = localStorage.getItem('userCPF') || 'CPF não cadastrado';
+                    document.getElementById('panelUserVehicle').textContent = localStorage.getItem('userVehicle') || 'Veículo não cadastrado';
+                    document.getElementById('panelSubscriptionPlan').textContent = localStorage.getItem('userPlan') || 'Nenhum plano ativo';
+                    document.getElementById('panelSubscriptionValidUntil').textContent = localStorage.getItem('subscriptionValidUntil') || 'Não definido';
+                    document.getElementById('panelAvailableSpots').textContent = localStorage.getItem('availableSpots') || '0 vagas disponíveis';
+                    document.getElementById('panelLastReservationSpot').textContent = localStorage.getItem('lastReservationSpot') || 'Nenhuma reserva recente';
+                    document.getElementById('panelLastReservationDate').textContent = localStorage.getItem('lastReservationDate') || 'N/A';
+                    document.getElementById('panelLastReservationTime').textContent = localStorage.getItem('lastReservationTime') || 'N/A';
+                }
+
+                currentUserId = userId;
+                console.log('✅ Usuário logado - ID:', currentUserId);
+            } else {
+                if (loginBtn) loginBtn.style.display = 'inline-flex';
+                if (signupBtn) signupBtn.style.display = 'inline-flex';
+                if (userBtn) userBtn.style.display = 'none';
+                currentUserId = null;
+                console.log('❌ Usuário não logado');
+            }
+        }
+
+        // Função para fazer logout
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userName');
+            localStorage.removeItem('userEmail');
+            localStorage.removeItem('userId');
+            localStorage.removeItem('userPhone');
+            localStorage.removeItem('userCPF');
+            localStorage.removeItem('userVehicle');
+            localStorage.removeItem('userPlan');
+            localStorage.removeItem('subscriptionValidUntil');
+            localStorage.removeItem('availableSpots');
+            localStorage.removeItem('lastReservationSpot');
+            localStorage.removeItem('lastReservationDate');
+            localStorage.removeItem('lastReservationTime');
+            
+            // Fechar o painel do usuário se estiver aberto
+            const userProfilePanel = document.getElementById('userProfilePanel');
+            if (userProfilePanel) {
+                userProfilePanel.style.display = 'none';
+            }
+            
+            // Atualizar a interface
+            checkLoginStatus();
+            
+            // Redirecionar para a página inicial
+            window.location.href = 'index.html';
+        }
+
+        // Função auxiliar para calcular data futura
+        function getFutureDate(days) {
+            const date = new Date();
+            date.setDate(date.getDate() + days);
+            return date.toLocaleDateString('pt-BR');
+        }
+
+        // Alternar visibilidade do painel do usuário
+        document.addEventListener('DOMContentLoaded', function() {
+            debugLocalStorage(); // Debug do localStorage
+            checkLoginStatus();
+
+            const userBtn = document.getElementById('userBtn');
+            const userProfilePanel = document.getElementById('userProfilePanel');
+            const closeProfile = document.getElementById('closeProfile');
+            const logoutPanelBtn = document.getElementById('logoutPanelBtn');
+
+            if (userBtn && userProfilePanel) {
+                userBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const isPanelVisible = userProfilePanel.style.display === 'block';
+                    userProfilePanel.style.display = isPanelVisible ? 'none' : 'block';
+                    userBtn.classList.toggle('active', !isPanelVisible);
+                });
+
+                // Fechar o painel ao clicar no botão de fechar
+                if (closeProfile) {
+                    closeProfile.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        userProfilePanel.style.display = 'none';
+                        userBtn.classList.remove('active');
+                    });
+                }
+
+                // Fechar o painel ao clicar fora dele
+                document.addEventListener('click', function(e) {
+                    if (!userProfilePanel.contains(e.target) && e.target !== userBtn) {
+                        userProfilePanel.style.display = 'none';
+                        userBtn.classList.remove('active');
+                    }
+                });
+
+                // Prevenir que cliques dentro do painel fechem ele
+                userProfilePanel.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                });
+            }
+
+            // Configurar o botão de logout no painel
+            if (logoutPanelBtn) {
+                logoutPanelBtn.addEventListener('click', logout);
+            }
+
+            // Alternar entre métodos de pagamento
+            const paymentMethods = document.querySelectorAll('.payment-method');
+            const creditForm = document.getElementById('credit-card-form');
+            const pixForm = document.getElementById('pix-form');
+            const boletoForm = document.getElementById('boleto-form');
+
+            paymentMethods.forEach(method => {
+                method.addEventListener('click', function() {
+                    // Remover a classe 'selected' de todos os métodos
+                    paymentMethods.forEach(m => m.classList.remove('selected'));
+                    
+                    // Adicionar a classe 'selected' ao método clicado
+                    this.classList.add('selected');
+                    
+                    // Ocultar todos os formulários
+                    creditForm.style.display = 'none';
+                    pixForm.style.display = 'none';
+                    boletoForm.style.display = 'none';
+                    
+                    // Mostrar o formulário correspondente
+                    const methodType = this.getAttribute('data-method');
+                    if (methodType === 'credit') {
+                        creditForm.style.display = 'block';
+                    } else if (methodType === 'pix') {
+                        pixForm.style.display = 'block';
+                    } else if (methodType === 'boleto') {
+                        boletoForm.style.display = 'block';
+                    }
+                });
+            });
+
+            // Formatação do número do cartão
+            const cardNumberInput = document.querySelector('input[placeholder="0000 0000 0000 0000"]');
+            if (cardNumberInput) {
+                cardNumberInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    value = value.replace(/(\d{4})(?=\d)/g, '$1 ');
+                    e.target.value = value.substring(0, 19);
+                });
+            }
+
+            // Formatação da validade
+            const expiryInput = document.querySelector('input[placeholder="MM/AA"]');
+            if (expiryInput) {
+                expiryInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length >= 2) {
+                        value = value.substring(0, 2) + '/' + value.substring(2);
+                    }
+                    e.target.value = value.substring(0, 5);
+                });
+            }
+
+            // Formatação do CPF
+            const cpfInput = document.querySelector('input[placeholder="000.000.000-00"]');
+            if (cpfInput) {
+                cpfInput.addEventListener('input', function(e) {
+                    let value = e.target.value.replace(/\D/g, '');
+                    if (value.length <= 11) {
+                        value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                        value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                        value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+                    }
+                    e.target.value = value.substring(0, 14);
+                });
+            }
+
+            // Processar pagamento
+            const payButton = document.getElementById('pay-button');
+            if (payButton) {
+                payButton.addEventListener('click', async function() {
+                    // Verificar se o usuário está logado
+                    if (!currentUserId) {
+                        alert('Por favor, faça login antes de prosseguir com o pagamento.');
+                        window.location.href = 'login.html';
+                        return;
+                    }
+
+                    console.log('🔍 Debug - currentUserId:', currentUserId);
+
+                    // Verificar qual método de pagamento está selecionado
+                    const selectedMethod = document.querySelector('.payment-method.selected');
+                    if (!selectedMethod) {
+                        alert('Por favor, selecione um método de pagamento.');
+                        return;
+                    }
+
+                    const methodType = selectedMethod.getAttribute('data-method');
+                    console.log('🔍 Debug - methodType (original):', methodType);
+
+                    // MAPEAMENTO CORRETO DOS MÉTODOS DE PAGAMENTO
+                    const metodoMap = {
+                        'credit': 'CREDITO',    // Cartão de crédito
+                        'pix': 'PIX',          // PIX
+                        'boleto': 'BOLETO'     // Boleto
+                    };
+
+                    const metodoBackend = metodoMap[methodType];
+                    console.log('🔍 Debug - metodoBackend:', metodoBackend);
+
+                    if (!metodoBackend) {
+                        alert('Método de pagamento não reconhecido.');
+                        return;
+                    }
+
+                    let isValid = true;
+                    let message = '';
+
+                    // Validação específica para cada método
+                    if (methodType === 'credit') {
+                        // Validar campos do cartão de crédito
+                        const cardNumber = document.querySelector('input[placeholder="0000 0000 0000 0000"]').value;
+                        const expiry = document.querySelector('input[placeholder="MM/AA"]').value;
+                        const cvv = document.querySelector('input[placeholder="000"]').value;
+                        const cardName = document.querySelector('input[placeholder="Como está no cartão"]').value;
+                        const cpf = document.querySelector('input[placeholder="000.000.000-00"]').value;
+                        const installments = document.querySelector('select').value;
+
+                        console.log('🔍 Debug - Validação cartão:');
+                        console.log('  Número:', cardNumber);
+                        console.log('  Validade:', expiry);
+                        console.log('  CVV:', cvv);
+                        console.log('  Nome:', cardName);
+                        console.log('  CPF:', cpf);
+                        console.log('  Parcelas:', installments);
+
+                        if (!cardNumber || cardNumber.replace(/\s/g, '').length !== 16) {
+                            isValid = false;
+                            message = 'Número do cartão inválido. Deve ter 16 dígitos.';
+                        } else if (!expiry || expiry.length !== 5 || !expiry.includes('/')) {
+                            isValid = false;
+                            message = 'Data de validade inválida. Use o formato MM/AA.';
+                        } else if (!cvv || cvv.length !== 3) {
+                            isValid = false;
+                            message = 'CVV inválido. Deve ter 3 dígitos.';
+                        } else if (!cardName || cardName.trim() === '') {
+                            isValid = false;
+                            message = 'Nome no cartão é obrigatório.';
+                        } else if (!cpf || cpf.length !== 14) {
+                            isValid = false;
+                            message = 'CPF inválido.';
+                        } else if (!installments) {
+                            isValid = false;
+                            message = 'Selecione o número de parcelas.';
+                        }
+                    }
+
+                    // Para PIX e Boleto, não precisa de validação específica de campos
+                    if (!isValid) {
+                        alert(message);
+                        return;
+                    }
+
+                    // Dados do pagamento
+                    const plano = "MENSAL";
+                    const valor = 180.00;
+
+                    // SOLUÇÃO TEMPORÁRIA - Forçar um userId para teste se necessário
+                    const forceUserId = 1; // Use um ID que existe no seu banco
+
+                    // Preparar dados para enviar
+                    const pagamentoData = {
+                        usuarioId: parseInt(currentUserId) || forceUserId,
+                        plano: plano,
+                        valor: valor,
+                        metodo: metodoBackend // Usar o método mapeado corretamente
+                    };
+
+                    console.log('📤 Dados que serão enviados:', pagamentoData);
+
+                    try {
+                        // Mostrar loading
+                        payButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processando...';
+                        payButton.disabled = true;
+
+                        // Enviar requisição para o backend
+                        const response = await fetch('http://localhost:8080/api/pagamentos', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(pagamentoData)
+                        });
+
+                        console.log('📥 Resposta do servidor - Status:', response.status);
+
+                        const responseText = await response.text();
+                        console.log('📥 Resposta do servidor - Texto:', responseText);
+
+                        let data;
+                        try {
+                            data = JSON.parse(responseText);
+                        } catch (e) {
+                            console.error('❌ Erro ao parsear JSON:', e);
+                            throw new Error('Resposta inválida do servidor');
+                        }
+
+                        if (!response.ok) {
+                            throw new Error(data.error || `Erro HTTP: ${response.status}`);
+                        }
+
+                        if (data.status === 'success') {
+                            console.log('✅ Pagamento salvo com ID:', data.id);
+                            
+                            // Salvar informações da assinatura no localStorage
+                            localStorage.setItem('userPlan', plano);
+                            localStorage.setItem('subscriptionValidUntil', getFutureDate(30));
+                            localStorage.setItem('availableSpots', '1 vaga disponível');
+
+                            // Redirecionar para página de confirmação com o ID do pagamento
+                            window.location.href = 'confirmation.html?id=' + data.id;
+                        } else {
+                            throw new Error(data.error || 'Erro desconhecido');
+                        }
+
+                    } catch (error) {
+                        console.error('❌ Erro ao processar pagamento:', error);
+                        alert('Erro no pagamento: ' + error.message);
+                        payButton.innerHTML = 'Pagar Agora';
+                        payButton.disabled = false;
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

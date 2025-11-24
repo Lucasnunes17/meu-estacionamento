@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chatbot Profissional - Estacionamento</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #f9fafb; height: 100vh; }
+
+    /* Botão flutuante */
+    #chatbot-toggle {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      background: #b91c1c;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-size: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      z-index: 9999;
+      transition: all 0.3s ease;
+    }
+    #chatbot-toggle:hover { transform: scale(1.1); background: #7f1212; }
+
+    /* Container do chat */
+    .chatbot-container {
+      position: fixed;
+      bottom: 100px;
+      right: 30px;
+      width: 420px;
+      height: 640px;
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1.5px solid #b91c1c;
+      transform: scale(0);
+      opacity: 0;
+      transition: transform 0.4s ease, opacity 0.4s ease;
+      z-index: 9998;
+    }
+    .chatbot-container.active { transform: scale(1); opacity: 1; }
+
+    /* Cabeçalho */
+    .chat-header { background: #b91c1c; color: white; padding: 20px; display: flex; gap: 12px; align-items: center; }
+    .chat-title { font-size: 1.1rem; font-weight: 600; }
+    .chat-status { font-size: 0.9rem; opacity: 0.9; }
+
+    /* Área de mensagens */
+    .messages-container {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .message {
+      max-width: 75%;
+      padding: 14px 18px;
+      border-radius: 20px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      animation: fadeInUp 0.3s ease forwards;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .message.bot { background: #fef2f2; color: #7f1212; align-self: flex-start; }
+    .message.user { background: #b91c1c; color: white; align-self: flex-end; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Perguntas pré-definidas */
+    .predefined-questions {
+      background: #fff5f5;
+      border-top: 1.5px solid #b91c1c;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+    }
+    .predefined-question {
+      background: #b91c1c;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 18px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      transition: background 0.3s ease;
+    }
+    .predefined-question:hover { background: #7f1212; }
+
+    /* Área de entrada */
+    .input-area {
+      padding: 16px;
+      border-top: 1.5px solid #b91c1c;
+      display: flex;
+      gap: 10px;
+      background: white;
+    }
+    .message-input {
+      flex: 1;
+      border: 2px solid #b91c1c;
+      border-radius: 30px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      color: #7f1212;
+      outline: none;
+    }
+    .send-button {
+      background: #b91c1c;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      color: white;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .send-button:hover:not(:disabled) { background: #7f1212; transform: scale(1.1); }
+    .send-button:disabled { background: #fca5a5; cursor: not-allowed; }
+  </style>
+</head>
+
+<body>
+  <!-- Botão flutuante -->
+  <button id="chatbot-toggle" title="Abrir Chatbot">💬</button>
+
+  <!-- Container do Chat -->
+  <div class="chatbot-container" id="chatbot-container">
+    <header class="chat-header">
+      <div>
+        <div class="chat-title">Assistente Estacionamento</div>
+        <div class="chat-status">Online • Reservas e vagas em tempo real</div>
+      </div>
+    </header>
+
+    <main class="messages-container" id="messages"></main>
+
+    <nav class="predefined-questions">
+      <button class="predefined-question" data-question="Quais vagas estão disponíveis agora?">Vagas disponíveis</button>
+      <button class="predefined-question" data-question="Como faço para reservar uma vaga?">Reservar vaga</button>
+      <button class="predefined-question" data-question="Quais são os planos de preços?">Planos e preços</button>
+      <button class="predefined-question" data-question="Como funciona o sistema de pagamento?">Pagamento</button>
+      <button class="predefined-question" data-question="Posso cancelar minha reserva?">Cancelar reserva</button>
+    </nav>
+
+    <form class="input-area" id="chat-form">
+      <input type="text" id="chat-input" class="message-input" placeholder="Digite sua mensagem..." required />
+      <button type="submit" class="send-button" disabled>➤</button>
+    </form>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      console.log("✅ Sistema inicializado e aberto");
+
+      const toggleBtn = document.getElementById("chatbot-toggle");
+      const chatContainer = document.getElementById("chatbot-container");
+      const messagesEl = document.getElementById("messages");
+      const form = document.getElementById("chat-form");
+      const input = document.getElementById("chat-input");
+      const sendBtn = form.querySelector(".send-button");
+      const predefinedButtons = document.querySelectorAll(".predefined-question");
+
+      // Alternar visibilidade do chat
+      toggleBtn.addEventListener("click", () => {
+        chatContainer.classList.toggle("active");
+        console.log("💬 Chatbot", chatContainer.classList.contains("active") ? "aberto" : "fechado");
+      });
+
+      // Exibir mensagem
+      function appendMessage(text, who) {
+        const msg = document.createElement("div");
+        msg.className = "message " + who;
+        msg.textContent = text;
+        messagesEl.appendChild(msg);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      // Respostas automáticas locais
+      function getResponse(text) {
+        const t = text.toLowerCase();
+        if (t.includes("vaga")) return "Temos 15 vagas disponíveis agora. Deseja reservar uma?";
+        if (t.includes("reserv")) return "Você pode reservar sua vaga pelo aplicativo ou aqui mesmo.";
+        if (t.includes("preço") || t.includes("plano")) return "Planos de R$5/h a R$120/mês.";
+        if (t.includes("pagamento")) return "Aceitamos Pix, cartão e pagamento automático.";
+        if (t.includes("cancel")) return "Sim, é possível cancelar até 15 minutos antes do horário.";
+        return "Desculpe, não entendi. Pode reformular?";
+      }
+
+      // Enviar mensagem
+      function sendMessage(text) {
+        appendMessage(text, "user");
+        input.value = "";
+        sendBtn.disabled = true;
+
+        setTimeout(() => {
+          const reply = getResponse(text);
+          appendMessage(reply, "bot");
+        }, 500);
+      }
+
+      // Eventos
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (text) sendMessage(text);
+      });
+
+      input.addEventListener("input", () => {
+        sendBtn.disabled = input.value.trim() === "";
+      });
+
+      predefinedButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const question = btn.dataset.question;
+          sendMessage(question);
+        });
+      });
+
+      // Mensagem inicial
+      setTimeout(() => appendMessage("Olá! Sou o assistente virtual do estacionamento. Como posso ajudar?", "bot"), 800);
+    });
+  </script>
+</body>
+</html>

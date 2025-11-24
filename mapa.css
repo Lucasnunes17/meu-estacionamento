@@ -1,0 +1,42 @@
+.parking-spot::before {
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900; /* For solid icons */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.2em; /* Adjust size as needed */
+    color: rgba(255, 255, 255, 0.8); /* White with some transparency */
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3); /* Slightly reduced shadow for better visibility */
+}
+
+.parking-spot.free::before {
+    content: "\f1b9"; /* Car icon */
+    color: rgba(255, 255, 255, 0.8); /* White for free */
+}
+
+.parking-spot.occupied::before {
+    content: "\f1b9"; /* Car icon */
+    color: rgba(0, 0, 0, 0.5); /* Darker for occupied */
+}
+zz
+.parking-spot.reserved::before {
+    content: "\f1b9"; /* Car icon */
+    color: rgba(255, 255, 0, 0.8); /* Yellowish for reserved */
+}
+
+.parking-spot.handicap::before {
+    content: "\f1b9"; /* Car icon */
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.parking-spot.ev::before {
+    content: "\f1b9"; /* Car icon */
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* Hide the text content if you only want icons */
+.parking-spot {
+    text-indent: -9999px; /* Hides the text */
+    overflow: hidden;
+}

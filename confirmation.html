@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WestPark - Confirmação de Pagamento</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS Variables - Consistente com o site principal */
+        :root {
+            --primary-color: #ff0000;
+            --primary-hover: #b30000;
+            --secondary-color: #6c757d;
+            --secondary-hover: #5a6268;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            --dark-color: #343a40;
+            --light-color: #f8f9fa;
+            --white: #ffffff;
+            --black: #212529;
+            --gray-color: #6c757d;
+            
+            --font-main: 'Roboto', sans-serif;
+            --font-heading: 'Montserrat', sans-serif;
+            
+            --transition: all 0.3s ease-in-out;
+            --shadow-sm: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+            --shadow-md: 0 0.5rem 1rem rgba(0,0,0,0.1);
+            --shadow-lg: 0 1rem 3rem rgba(0,0,0,0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-main);
+        }
+
+        body {
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header - Consistente com o site principal */
+        .header {
+            position: sticky;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--primary-color);
+            box-shadow: var(--shadow-md);
+            z-index: 1000;
+            padding: 10px 0;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--white);
+            text-decoration: none;
+        }
+
+        .logo i {
+            margin-right: 8px;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--white);
+            text-decoration: none;
+            padding: 8px 15px;
+            font-weight: 500;
+            font-size: 1rem;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 3px;
+            left: 50%;
+            transform: translateX(-50%) scaleX(0);
+            width: 0;
+            height: 2px;
+            background-color: var(--white);
+            transition: var(--transition);
+        }
+
+        .nav-link:hover::after {
+            width: 70%;
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        .menu-buttons {
+            display: flex;
+            gap: 10px;
+            margin-left: 20px;
+        }
+
+        .menu-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 18px;
+            border-radius: 5px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .login-btn {
+            background-color: transparent;
+            color: var(--white);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .signup-btn {
+            background-color: var(--white);
+            color: var(--primary-color);
+        }
+
+        .contact-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 38px;
+            padding: 0 20px;
+            border-radius: 20px;
+            background: var(--white);
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            margin-left: 10px;
+            transition: var(--transition);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .contact-btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: scale(1.05);
+        }
+
+        .user-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            color: var(--white);
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            margin-left: 15px;
+            font-size: 16px;
+        }
+
+        /* User Profile Panel Styles - Adicionado para consistência */
+        .user-profile-panel {
+            position: absolute;
+            top: 60px;
+            right: 15px;
+            width: 300px;
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            overflow: hidden;
+            display: none;
+            animation: slideIn 0.2s ease-out;
+        }
+
+        .profile-header {
+            background: var(--primary-color);
+            padding: 15px;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .profile-info h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .profile-info p {
+            margin: 4px 0 0;
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .profile-body {
+            padding: 15px;
+        }
+
+        .profile-section {
+            margin-bottom: 18px;
+        }
+
+        .profile-section h4 {
+            font-size: 13px;
+            color: var(--dark-color);
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+
+        .profile-section h4 i {
+            color: var(--primary-color);
+        }
+
+        .profile-details {
+            display: grid;
+            gap: 10px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--gray-color);
+        }
+
+        .detail-item i {
+            width: 18px;
+            color: var(--primary-color);
+        }
+
+        .profile-footer {
+            padding: 12px 15px;
+            background: var(--light-color);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .profile-btn {
+            padding: 7px 14px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            transition: var(--transition);
+        }
+
+        .profile-btn.primary {
+            background: var(--primary-color);
+            color: var(--white);
+        }
+
+        .profile-btn.primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .profile-btn.secondary {
+            background: var(--light-color);
+            color: var(--dark-color);
+            border: 1px solid #ced4da;
+        }
+
+        .profile-btn.secondary:hover {
+            background: var(--white);
+        }
+
+        .close-profile {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: var(--white);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 12px;
+        }
+
+        .close-profile:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .user-btn.active {
+            background: var(--white);
+            color: var(--primary-color);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Progress Steps */
+        .progress-container {
+            display: flex;
+            justify-content: center;
+            margin: 40px 0;
+        }
+
+        .progress-steps {
+            display: flex;
+            align-items: center;
+            width: 80%;
+            max-width: 600px;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            flex: 1;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-bottom: 10px;
+            z-index: 2;
+        }
+
+        .step.active .step-number {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .step-text {
+            font-size: 0.9rem;
+            color: #666;
+            text-align: center;
+        }
+
+        .step.active .step-text {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .step-connector {
+            flex: 1;
+            height: 2px;
+            background-color: #e0e0e0;
+            margin: 0 10px;
+        }
+
+        .step.completed + .step-connector {
+            background-color: var(--success-color);
+        }
+
+        /* Confirmation Content */
+        .confirmation-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin: 40px 0;
+            padding: 40px 20px;
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .confirmation-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: var(--success-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            animation: pulse 2s infinite;
+        }
+
+        .confirmation-icon i {
+            font-size: 50px;
+            color: var(--white);
+        }
+
+        .confirmation-title {
+            font-size: 2.5rem;
+            color: var(--success-color);
+            margin-bottom: 15px;
+            font-weight: 700;
+            font-family: var(--font-heading);
+        }
+
+        .confirmation-subtitle {
+            font-size: 1.2rem;
+            color: var(--gray-color);
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+
+        .confirmation-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            width: 100%;
+            max-width: 800px;
+            margin: 30px 0;
+        }
+
+        .detail-card {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 25px;
+            text-align: left;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .detail-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .detail-card h3 {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-family: var(--font-heading);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .detail-card h3 i {
+            font-size: 1.2rem;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .detail-label {
+            color: var(--gray-color);
+            font-weight: 500;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .confirmation-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            font-family: var(--font-main);
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #555;
+            border: 1px solid #ddd;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        /* Benefits Section */
+        .benefits-section {
+            margin: 50px 0;
+            padding: 40px 20px;
+            background-color: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--dark-color);
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 700;
+            font-family: var(--font-heading);
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .benefit-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+
+        .benefit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .benefit-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .benefit-icon i {
+            font-size: 24px;
+            color: var(--white);
+        }
+
+        .benefit-content h4 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: var(--dark-color);
+            font-family: var(--font-heading);
+        }
+
+        .benefit-content p {
+            font-size: 0.9rem;
+            color: var(--gray-color);
+            line-height: 1.5;
+        }
+
+        /* Footer - Consistente com o site principal */
+        .footer {
+            background: var(--dark-color);
+            color: var(--white);
+            padding: 4rem 0 2rem;
+            position: relative;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 2.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            margin-bottom: 2.5rem;
+        }
+
+        .footer-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1.2rem;
+            color: var(--white);
+            position: relative;
+            padding-bottom: 0.4rem;
+            font-weight: 600;
+            font-family: var(--font-heading);
+        }
+
+        .footer-section h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 35px;
+            height: 2px;
+            background: var(--primary-color);
+            border-radius: 1px;
+        }
+
+        .footer-section p, .footer-section ul {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.7rem;
+        }
+
+        .footer-section ul li i {
+            margin-right: 8px;
+            color: var(--primary-color);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            color: var(--white);
+            transition: var(--transition);
+            font-size: 1.1rem;
+        }
+
+        .social-links a:hover {
+            background: var(--primary-color);
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(40, 167, 69, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+            }
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .confirmation-title {
+                font-size: 2rem;
+            }
+            
+            .confirmation-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .confirmation-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .nav {
+                display: none;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .menu-buttons {
+                display: none;
+            }
+            
+            .confirmation-content {
+                padding: 30px 15px;
+            }
+            
+            .confirmation-icon {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .confirmation-icon i {
+                font-size: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header & Navigation - Consistente com o site principal -->
+    <header class="header">
+        <div class="header-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-parking"></i>
+                <span>WestPark</span>
+            </a>
+            
+            <nav class="nav">
+                <ul class="nav-links">
+                    <li><a href="index.html#home" class="nav-link">Início</a></li>
+                    <li><a href="index.html#mapa" class="nav-link">Mapa</a></li>
+                    <li><a href="index.html#planos" class="nav-link">Planos</a></li>
+                    <li><a href="index.html#contato" class="nav-link">Contato</a></li>
+                </ul>
+                
+                <div class="menu-buttons">
+                    <a href="login.html" class="menu-btn login-btn" id="loginBtn">Entrar</a>
+                    <a href="registration.html" class="menu-btn signup-btn" id="signupBtn">Cadastrar</a>
+                    
+                    <button class="contact-btn" onclick="location.href='index.html#contato'">
+                        Contato
+                    </button>
+
+                    <button class="user-btn" id="userBtn">
+                        <i class="fas fa-user"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- User Profile Panel - Adicionado para consistência -->
+    <div class="user-profile-panel" id="userProfilePanel">
+        <button class="close-profile" id="closeProfile">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="profile-info">
+                <h3 id="panelUserName"></h3>
+                <p id="panelUserEmail"></p>
+            </div>
+        </div>
+        <div class="profile-body">
+            <div class="profile-section">
+                <h4><i class="fas fa-id-card"></i> Informações Pessoais</h4>
+                <div class="profile-details">
+                    <div class="detail-item">
+                        <i class="fas fa-phone"></i>
+                        <span id="panelUserPhone"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-id-card"></i>
+                        <span id="panelUserCPF"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-car"></i>
+                        <span id="panelUserVehicle"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile-section">
+                <h4><i class="fas fa-receipt"></i> Assinatura Atual</h4>
+                <div class="profile-details">
+                    <div class="detail-item">
+                        <i class="fas fa-tag"></i>
+                        <span id="panelSubscriptionPlan"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <span id="panelSubscriptionValidUntil"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-parking"></i>
+                        <span id="panelAvailableSpots"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile-section">
+                <h4><i class="fas fa-history"></i> Última Reserva</h4>
+                <div class="profile-details">
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span id="panelLastReservationSpot"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span id="panelLastReservationDate"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <span id="panelLastReservationTime"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="profile-footer">
+            <button class="profile-btn secondary">
+                <i class="fas fa-cog"></i> Configurações
+            </button>
+            <button class="profile-btn primary" id="logoutPanelBtn">
+                <i class="fas fa-sign-out-alt"></i> Sair
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Progress Steps -->
+        <div class="progress-container">
+            <div class="progress-steps">
+                <div class="step completed">
+                    <div class="step-number">1</div>
+                    <div class="step-text">Plano</div>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step completed">
+                    <div class="step-number">2</div>
+                    <div class="step-text">Dados</div>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step completed">
+                    <div class="step-number">3</div>
+                    <div class="step-text">Pagamento</div>
+                </div>
+                <div class="step-connector"></div>
+                <div class="step active">
+                    <div class="step-number">4</div>
+                    <div class="step-text">Confirmação</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmation Content -->
+        <div class="confirmation-content">
+            <div class="confirmation-icon">
+                <i class="fas fa-check"></i>
+            </div>
+            
+            <h1 class="confirmation-title">Pagamento Confirmado!</h1>
+            <p class="confirmation-subtitle">Sua assinatura foi ativada com sucesso. Agora você tem acesso a todos os benefícios do seu plano WestPark.</p>
+            
+            <div class="confirmation-details">
+                <div class="detail-card">
+                    <h3><i class="fas fa-receipt"></i> Resumo da Compra</h3>
+                    <div class="detail-item">
+                        <span class="detail-label">Plano:</span>
+                        <span class="detail-value">Mensal</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Tipo de Vaga:</span>
+                        <span class="detail-value">Fixa Coberta</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Período:</span>
+                        <span class="detail-value">30 dias</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Valor:</span>
+                        <span class="detail-value">R$ 180,00</span>
+                    </div>
+                </div>
+                
+                <div class="detail-card">
+                    <h3><i class="fas fa-user"></i> Dados do Cliente</h3>
+                    <div class="detail-item">
+                        <span class="detail-label">Nome:</span>
+                        <span class="detail-value" id="customerName">João Silva</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">E-mail:</span>
+                        <span class="detail-value" id="customerEmail">joao.silva@email.com</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">CPF:</span>
+                        <span class="detail-value" id="customerCPF">123.456.789-00</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Veículo:</span>
+                        <span class="detail-value" id="customerVehicle">ABC-1234</span>
+                    </div>
+                </div>
+                
+                <div class="detail-card">
+                    <h3><i class="fas fa-calendar-alt"></i> Validade</h3>
+                    <div class="detail-item">
+                        <span class="detail-label">Data de Ativação:</span>
+                        <span class="detail-value" id="activationDate">15/10/2023</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Válido até:</span>
+                        <span class="detail-value" id="validUntil">14/11/2023</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Número do Pedido:</span>
+                        <span class="detail-value" id="orderNumber">WP20231015001</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Forma de Pagamento:</span>
+                        <span class="detail-value" id="paymentMethod">Cartão de Crédito</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="confirmation-actions">
+                <a href="index.html" class="btn btn-primary">
+                    <i class="fas fa-home"></i> Voltar ao Início
+                </a>
+                <a href="perfil.html" class="btn btn-secondary">
+                    <i class="fas fa-user"></i> Ver Meu Perfil
+                </a>
+                <a href="#" class="btn btn-success" id="downloadReceipt">
+                    <i class="fas fa-download"></i> Baixar Comprovante
+                </a>
+            </div>
+        </div>
+        
+        <!-- Benefits Section -->
+        <div class="benefits-section">
+            <h2 class="section-title">Seu Plano Inclui</h2>
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="benefit-content">
+                        <h4>Vaga Garantida 24/7</h4>
+                        <p>Sua vaga está sempre disponível, a qualquer hora do dia ou da noite.</p>
+                    </div>
+                </div>
+                
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="benefit-content">
+                        <h4>Lavagem Semanal Inclusa</h4>
+                        <p>Seu veículo será lavado uma vez por semana sem custo adicional.</p>
+                    </div>
+                </div>
+                
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <div class="benefit-content">
+                        <h4>Suporte Prioritário</h4>
+                        <p>Atendimento rápido e dedicado para resolver qualquer problema.</p>
+                    </div>
+                </div>
+                
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="benefit-content">
+                        <h4>Segurança Total</h4>
+                        <p>Monitoramento 24 horas com câmeras de segurança e vigilância.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer - Consistente com o site principal -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>WestPark</h3>
+                    <p>Oferecendo soluções inteligentes de estacionamento para facilitar seu dia a dia.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Links Rápidos</h3>
+                    <ul>
+                        <li><a href="index.html#home"><i class="fas fa-chevron-right"></i> Início</a></li>
+                        <li><a href="index.html#mapa"><i class="fas fa-chevron-right"></i> Mapa</a></li>
+                        <li><a href="index.html#planos"><i class="fas fa-chevron-right"></i> Planos</a></li>
+                        <li><a href="index.html#contato"><i class="fas fa-chevron-right"></i> Contato</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Suporte</h3>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> FAQ</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Política de Privacidade</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Termos de Uso</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Trabalhe Conosco</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2023 WestPark - Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ===============================
+        // Login / Perfil
+        // ===============================
+        function checkLoginStatus() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const userName = localStorage.getItem('userName');
+            const loginBtn = document.getElementById('loginBtn');
+            const signupBtn = document.getElementById('signupBtn');
+            const userBtn = document.getElementById('userBtn');
+
+            if (isLoggedIn && userName) {
+                if (loginBtn) loginBtn.style.display = 'none';
+                if (signupBtn) signupBtn.style.display = 'none';
+                if (userBtn) userBtn.style.display = 'flex';
+
+                document.getElementById('panelUserName').textContent = userName;
+                document.getElementById('panelUserEmail').textContent = localStorage.getItem('userEmail') || 'Email não cadastrado';
+                document.getElementById('panelUserPhone').textContent = localStorage.getItem('userPhone') || 'Telefone não cadastrado';
+                document.getElementById('panelUserCPF').textContent = localStorage.getItem('userCPF') || 'CPF não cadastrado';
+                document.getElementById('panelUserVehicle').textContent = localStorage.getItem('userVehicle') || 'Veículo não cadastrado';
+                document.getElementById('panelSubscriptionPlan').textContent = localStorage.getItem('userPlan') || 'Nenhum plano ativo';
+                document.getElementById('panelSubscriptionValidUntil').textContent = localStorage.getItem('subscriptionValidUntil') || 'Não definido';
+                document.getElementById('panelAvailableSpots').textContent = localStorage.getItem('availableSpots') || '0';
+                document.getElementById('panelLastReservationSpot').textContent = localStorage.getItem('lastReservationSpot') || 'Nenhuma reserva recente';
+                document.getElementById('panelLastReservationDate').textContent = localStorage.getItem('lastReservationDate') || 'N/A';
+                document.getElementById('panelLastReservationTime').textContent = localStorage.getItem('lastReservationTime') || 'N/A';
+            } else {
+                if (userBtn) userBtn.style.display = 'none';
+            }
+        }
+
+        function toggleUserPanel() {
+            const panel = document.getElementById('userProfilePanel');
+            const userBtn = document.getElementById('userBtn');
+            if (panel.style.display === 'block') {
+                panel.style.display = 'none';
+                userBtn.classList.remove('active');
+            } else {
+                panel.style.display = 'block';
+                userBtn.classList.add('active');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userName');
+            localStorage.removeItem('userEmail');
+            window.location.reload();
+        }
+
+        // ===============================
+        // Dados da Confirmação
+        // ===============================
+        function formatDate(date) {
+            return String(date.getDate()).padStart(2, '0') + '/' + 
+                   String(date.getMonth() + 1).padStart(2, '0') + '/' + 
+                   date.getFullYear();
+        }
+
+        // ===============================
+        // Buscar pagamento do backend
+        // ===============================
+        async function fetchPagamentoDetails() {
+            const params = new URLSearchParams(window.location.search);
+            const pagamentoId = params.get("id");
+
+            console.log("🔍 URL atual:", window.location.href);
+            console.log("🔍 ID capturado:", pagamentoId);
+
+            if (!pagamentoId) {
+                console.log("⚠️ ID do pagamento não encontrado na URL");
+                // Usar dados do localStorage como fallback
+                populateConfirmationData();
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:8080/api/pagamentos/${pagamentoId}`);
+                const data = await response.json();
+                console.log("📦 Dados recebidos:", data);
+
+                if (data.status === "success" && data.pagamento) {
+                    const pagamento = data.pagamento;
+                    
+                    // Preencher dados do pagamento
+                    document.getElementById("customerName").textContent = localStorage.getItem('userName') || 'Cliente';
+                    document.getElementById("customerEmail").textContent = localStorage.getItem('userEmail') || 'email@exemplo.com';
+                    document.getElementById("customerCPF").textContent = localStorage.getItem('userCPF') || 'Não informado';
+                    document.getElementById("customerVehicle").textContent = localStorage.getItem('userVehicle') || 'Não informado';
+                    
+                    document.getElementById("activationDate").textContent = formatDate(new Date());
+                    const validUntil = new Date();
+                    validUntil.setDate(validUntil.getDate() + 30);
+                    document.getElementById("validUntil").textContent = formatDate(validUntil);
+                    
+                    document.getElementById("orderNumber").textContent = 'WP' + pagamentoId.toString().padStart(6, '0');
+                    document.getElementById("paymentMethod").textContent = pagamento.metodo;
+                    
+                } else {
+                    console.log("❌ Dados do pagamento não encontrados");
+                    populateConfirmationData();
+                }
+            } catch (err) {
+                console.error("❌ Erro ao buscar pagamento:", err);
+                // Fallback para dados locais
+                populateConfirmationData();
+            }
+        }
+
+        // Fallback para quando não consegue buscar do backend
+        function populateConfirmationData() {
+            document.getElementById('customerName').textContent = localStorage.getItem('userName') || 'João Silva';
+            document.getElementById('customerEmail').textContent = localStorage.getItem('userEmail') || 'joao.silva@email.com';
+            document.getElementById('customerCPF').textContent = localStorage.getItem('userCPF') || '123.456.789-00';
+            document.getElementById('customerVehicle').textContent = localStorage.getItem('userVehicle') || 'ABC-1234';
+            
+            const today = new Date();
+            const validUntil = new Date(today);
+            validUntil.setDate(today.getDate() + 30);
+            
+            document.getElementById('activationDate').textContent = formatDate(today);
+            document.getElementById('validUntil').textContent = formatDate(validUntil);
+            
+            const params = new URLSearchParams(window.location.search);
+            const pagamentoId = params.get("id");
+            document.getElementById('orderNumber').textContent = pagamentoId ? 
+                'WP' + pagamentoId.toString().padStart(6, '0') : 
+                'WP' + today.getFullYear() + 
+                String(today.getMonth() + 1).padStart(2, '0') + 
+                String(today.getDate()).padStart(2, '0') + 
+                Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+        }
+
+        // ===============================
+        // Inicialização
+        // ===============================
+        document.addEventListener('DOMContentLoaded', function() {
+            checkLoginStatus();
+            fetchPagamentoDetails();
+
+            const userBtn = document.getElementById('userBtn');
+            const closeProfile = document.getElementById('closeProfile');
+            const logoutPanelBtn = document.getElementById('logoutPanelBtn');
+            const downloadReceiptBtn = document.getElementById('downloadReceipt');
+            
+            if (userBtn) userBtn.addEventListener('click', toggleUserPanel);
+            if (closeProfile) closeProfile.addEventListener('click', toggleUserPanel);
+            if (logoutPanelBtn) logoutPanelBtn.addEventListener('click', logout);
+            if (downloadReceiptBtn) downloadReceiptBtn.addEventListener('click', () => alert('Comprovante baixado com sucesso!'));
+
+            document.addEventListener('click', function(event) {
+                const panel = document.getElementById('userProfilePanel');
+                const userBtn = document.getElementById('userBtn');
+                
+                if (panel && panel.style.display === 'block' && 
+                    !panel.contains(event.target) && 
+                    !userBtn.contains(event.target)) {
+                    panel.style.display = 'none';
+                    userBtn.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

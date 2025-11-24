@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Space Alert - Contato e Informações</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #dc2626;
+      --primary-dark: #b91c1c;
+      --success: #16a34a;
+      --warning: #eab308;
+      --dark: #323131;
+      --light-gray: #f3f4f6;
+      --white: #ffffff;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      max-width: 1000px;
+      width: 95%;
+      border: 3px solid var(--primary);
+    }
+
+    .header {
+      background: var(--dark);
+      padding: 20px 30px;
+      color: var(--white);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--primary);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .logo i {
+      color: var(--primary);
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--light-gray);
+      border-bottom: 2px solid var(--primary);
+    }
+
+    .tab-button {
+      padding: 15px 25px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--dark);
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    .tab-button:hover {
+      background: rgba(220, 38, 38, 0.1);
+    }
+
+    .tab-button.active {
+      background: var(--white);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .tab-button.active:after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--primary);
+    }
+
+    .tab-content {
+      display: none;
+      padding: 30px;
+      animation: fadeIn 0.5s;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+
+    .contact-info h2, .contact-form h2, .about-content h2 {
+      margin-bottom: 15px;
+      color: var(--dark);
+      font-size: 20px;
+      border-left: 4px solid var(--primary);
+      padding-left: 10px;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 15px;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .info-item i {
+      color: var(--primary);
+      font-size: 18px;
+    }
+
+    .map-container {
+      margin-top: 20px;
+      border-radius: 8px;
+      overflow: hidden;
+      height: 200px;
+      border: 1px solid #ddd;
+    }
+
+    .map-container iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #444;
+    }
+
+    input, textarea, select {
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    textarea {
+      resize: none;
+      min-height: 120px;
+    }
+
+    button {
+      background: var(--primary);
+      color: var(--white);
+      font-weight: 600;
+      border: none;
+      padding: 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button:hover {
+      background: var(--primary-dark);
+    }
+
+    .status-message {
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 15px;
+      text-align: center;
+      display: none;
+    }
+
+    .success {
+      background-color: #f0fdf4;
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    .error {
+      background-color: #fef2f2;
+      color: var(--primary);
+      border: 1px solid #fecaca;
+    }
+
+    .required:after {
+      content: " *";
+      color: var(--primary);
+    }
+
+    .about-content {
+      line-height: 1.6;
+    }
+
+    .about-content p {
+      margin-bottom: 15px;
+      color: #555;
+    }
+
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .value-item {
+      background: var(--light-gray);
+      padding: 20px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .value-item h3 {
+      color: var(--dark);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .value-item h3 i {
+      color: var(--primary);
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+      
+      .map-container {
+        height: 180px;
+      }
+      
+      .tabs {
+        flex-direction: column;
+      }
+      
+      .values-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">
+        <i class="fas fa-car"></i>
+        <span>WestPark</span>
+      </div>
+      <span>Contato e Informações</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-button active" data-tab="contato">Contato</button>
+      <button class="tab-button" data-tab="sobre">Sobre Nós</button>
+    </div>
+
+    <!-- ABA DE CONTATO -->
+    <div class="tab-content active" id="contato">
+      <div class="main-content">
+        <div class="contact-info">
+          <h2>Informações de Contato</h2>
+          <div class="info-item"><i class="fas fa-phone-alt"></i> (11) 94464-4590</div>
+          <div class="info-item"><i class="fas fa-envelope"></i> westpark331@gmail.com</div>
+          <div class="info-item"><i class="fas fa-map-marker-alt"></i> Rua Elza Sichler Parodi, 56 - Itatiba/SP</div>
+          <div class="info-item"><i class="fas fa-clock"></i> Seg - Sex: 8h às 18h</div>
+          
+          <div class="map-container">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3671.863592484921!2d-46.84668892494104!3d-23.014094079258637!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94cf2daf8c9625e5%3A0x5c35d7e8b0b2c0a0!2sRua%20Elza%20Sichler%20Parodi%2C%2056%20-%20Itatiba%2C%20SP%2C%2013250-000!5e0!3m2!1spt-BR!2sbr!4v1661972000000!5m2!1spt-BR!2sbr" allowfullscreen="" loading="lazy"></iframe>
+          </div>
+        </div>
+
+        <div class="contact-form">
+          <h2>Envie sua mensagem</h2>
+          <form action="https://formspree.io/f/xzzakzjz" method="POST" id="contatoForm">
+            <div class="form-group">
+              <label for="nome" class="required">Nome completo</label>
+              <input type="text" id="nome" name="nome" placeholder="Seu nome completo" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="email" class="required">E-mail</label>
+              <input type="email" id="email" name="email" placeholder="seu@email.com" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="telefone" class="required">Telefone/WhatsApp</label>
+              <input type="tel" id="telefone" name="telefone" placeholder="(11) 99999-9999" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="assunto">Assunto</label>
+              <input type="text" id="assunto" name="assunto" placeholder="Assunto da mensagem">
+            </div>
+            
+            <div class="form-group">
+              <label for="mensagem" class="required">Mensagem</label>
+              <textarea id="mensagem" name="mensagem" placeholder="Digite sua mensagem..." required></textarea>
+            </div>
+
+            <!-- Honeypot anti-spam -->
+            <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+
+            <button type="submit">
+              <i class="fas fa-paper-plane"></i> Enviar Mensagem
+            </button>
+            
+            <div id="statusMessage" class="status-message"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABA SOBRE NÓS -->
+    <div class="tab-content" id="sobre">
+      <div class="about-content">
+        <h2>Sobre a WestPark</h2>
+        <p>Somos uma empresa situada em Itatiba/SP, que cria soluções tecnológicas para a gestão de micro, médias e grandes empresas. Desenvolvemos software há mais de 12 anos com um jeito único de trabalhar, desenvolvendo soluções confiáveis e que proporcionem ao nosso cliente a melhor experiência como usuário.</p>
+        
+        <p>Trabalhamos sempre na construção da jornada do cliente já que nossos produtos foram desenvolvidos pensando exatamente nisso. Estamos sempre atentos as particularidades e peculiaridades de cada operação entendendo que mesmo o varejo possuindo processos "parecidos", cada cliente é único para a empresa.</p>
+        
+        <p>Valorizamos todos nossos parceiros e prezamos pelas parcerias criadas. Nossa equipe está sempre empenhada em oferecer o melhor atendimento de suporte e oferecer ao nosso cliente as tecnologias mais atuais e inovadoras.</p>
+        
+        <div class="values-grid">
+          <div class="value-item">
+            <h3><i class="fas fa-bullseye"></i> Missão</h3>
+            <p>Fornecer soluções tecnológicas inovadoras que impulsionem o crescimento e a eficiência dos negócios de nossos clientes.</p>
+          </div>
+          
+          <div class="value-item">
+            <h3><i class="fas fa-eye"></i> Visão</h3>
+            <p>Ser referência no desenvolvimento de software de gestão, reconhecida pela excelência e inovação.</p>
+          </div>
+          
+          <div class="value-item">
+            <h3><i class="fas fa-rocket"></i> Nossa Ideia</h3>
+            <p>O sucesso da sua empresa é o nosso principal objetivo. Desenvolvemos soluções pensando exatamente nisso.</p>
+          </div>
+          
+          <div class="value-item">
+            <h3><i class="fas fa-handshake"></i> Valores</h3>
+            <p>Comprometimento com resultados, inovação constante, parceria duradoura e excelência no atendimento.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Script para funcionamento das abas
+    document.addEventListener('DOMContentLoaded', function() {
+      const tabButtons = document.querySelectorAll('.tab-button');
+      const tabContents = document.querySelectorAll('.tab-content');
+      
+      tabButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          const tabId = button.getAttribute('data-tab');
+          
+          // Desativa todas as abas
+          tabButtons.forEach(btn => btn.classList.remove('active'));
+          tabContents.forEach(content => content.classList.remove('active'));
+          
+          // Ativa a aba clicada
+          button.classList.add('active');
+          document.getElementById(tabId).classList.add('active');
+        });
+      });
+      
+      // Script do formulário de contato
+      document.getElementById('contatoForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const submitButton = form.querySelector('button[type="submit"]');
+        const statusMessage = document.getElementById('statusMessage');
+        
+        // Mostrar estado de carregamento
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+        submitButton.disabled = true;
+        statusMessage.style.display = 'none';
+        
+        try {
+          const res = await fetch(form.action, { 
+            method: 'POST', 
+            body: new FormData(form), 
+            headers: { Accept: 'application/json' } 
+          });
+          
+          if(res.ok) {
+            statusMessage.textContent = 'Mensagem enviada com sucesso! Entraremos em contato em breve.';
+            statusMessage.className = 'status-message success';
+            form.reset();
+          } else {
+            throw new Error('Erro no servidor');
+          }
+        } catch (error) {
+          statusMessage.textContent = 'Erro ao enviar a mensagem. Tente novamente ou entre em contato por telefone.';
+          statusMessage.className = 'status-message error';
+        } finally {
+          statusMessage.style.display = 'block';
+          submitButton.innerHTML = '<i class="fas fa-paper-plane"></i> Enviar Mensagem';
+          submitButton.disabled = false;
+          
+          // Rolagem suave para a mensagem de status
+          statusMessage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+      
+      // Formatação automática do telefone
+      const telefoneInput = document.getElementById('telefone');
+      telefoneInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        
+        if (value.length > 11) {
+          value = value.slice(0, 11);
+        }
+        
+        if (value.length > 6) {
+          value = value.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+        } else if (value.length > 2) {
+          value = value.replace(/(\d{2})(\d{0,5})/, '($1) $2');
+        } else if (value.length > 0) {
+          value = value.replace(/(\d{0,2})/, '($1');
+        }
+        
+        e.target.value = value;
+      });
+    });
+  </script>
+</body>
+</html>
