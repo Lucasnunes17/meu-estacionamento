@@ -1,0 +1,3934 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estacionamento Inteligente | Encontre e reserve vagas em tempo real</title>
+    <meta name="description" content="Sistema de estacionamento inteligente com sensores em tempo real, reserva por QR Code e planos de assinatura.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* CSS Variables - Ajustadas para uma paleta mais clean e azulada */
+        :root {
+            --primary-color: #ff0000; /* Azul primário, similar ao Estapar */
+            --primary-hover: #b30000; /* Azul mais escuro para hover */
+            --secondary-color: #6c757d; /* Cinza padrão */
+            --secondary-hover: #5a6268;
+            --success-color: #28a745; /* Verde para sucesso */
+            --danger-color: #dc3545; /* Vermelho para perigo */
+            --warning-color: #ffc107; /* Amarelo para aviso */
+            --info-color: #17a2b8;
+            --dark-color: #343a40; /* Texto escuro */
+            --light-color: #f8f9fa; /* Fundo claro */
+            --white: #ffffff;
+            --black: #212529;
+            --gray-color: #6c757d; /* Texto cinza */
+            
+            --font-main: 'Roboto', sans-serif; /* Roboto é uma boa escolha para clean */
+            --font-heading: 'Montserrat', sans-serif; /* Montserrat para títulos */
+            
+            --transition: all 0.3s ease-in-out; /* Transições mais suaves e rápidas */
+            --transition-short: all 0.15s ease-in-out;
+            --transition-long: 0.5s ease-in-out;
+            
+            --shadow-sm: 0 0.125rem 0.25rem rgba(0,0,0,0.075); /* Sombras mais sutis */
+            --shadow-md: 0 0.5rem 1rem rgba(0,0,0,0.1);
+            --shadow-lg: 0 1rem 3rem rgba(0,0,0,0.12);
+            --shadow-xl: 0 1.5rem 4rem rgba(0,0,0,0.15);
+
+            /* Variáveis do mapa ajustadas para a nova paleta e estilo clean */
+            --primary: var(--primary-color);
+            --primary-dark: #004085;
+            --success: var(--success-color);
+            --danger: var(--danger-color);
+            --warning: var(--warning-color);
+            --reserved: var(--warning-color); /* Using warning-color for reserved */
+            --priority: #6f42c1; /* Roxo para prioridade, se mantiver */
+            --gray: var(--gray-color);
+            --light-gray: var(--light-color);
+            --dark: var(--dark-color);
+            --road: #495057; /* Cinza escuro para estradas */
+            --road-marking: #f8f9fa; /* Branco para marcações */
+            --aisle: #adb5bd; /* Cinza claro para corredores */
+            --map-bg: #e9ecef; /* Fundo do mapa mais claro */
+        }
+
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-main);
+            line-height: 1.6;
+            color: var(--dark-color); /* Cor de texto mais escura para contraste */
+            background-color: var(--light-color);
+            overflow-x: hidden;
+        }
+
+        /* Header & Navigation - Clean and Solid */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--primary-color); /* Fundo azul sólido */
+            box-shadow: var(--shadow-md); /* Sombra sutil */
+            z-index: 1000;
+            padding: 10px 0; /* Padding reduzido */
+            backdrop-filter: none; /* Remover blur para um visual mais sólido */
+            transition: var(--transition);
+        }
+
+        .header.scrolled {
+            background-color: var(--primary-color); /* Mantém a cor ao rolar */
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.4rem; /* Tamanho do logo ajustado */
+            font-weight: 700;
+            color: var(--white); /* Logo branco */
+            text-decoration: none;
+        }
+
+        .logo img {
+            height: 35px; /* Tamanho da imagem do logo ajustado */
+            margin-right: 8px;
+            filter: none; /* Remover filtro se o logo já for branco ou adequado */
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--white); /* Links brancos */
+            text-decoration: none;
+            padding: 8px 15px; /* Padding ajustado */
+            font-weight: 500;
+            font-size: 1rem; /* Tamanho da fonte ajustado */
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .header.scrolled .nav-link {
+            color: var(--white); /* Mantém a cor branca ao rolar */
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 3px; /* Posição da linha ajustada */
+            left: 50%;
+            transform: translateX(-50%) scaleX(0);
+            width: 0;
+            height: 2px;
+            background-color: var(--white); /* Linha branca para hover */
+            transition: var(--transition);
+        }
+
+        .nav-link:hover::after {
+            width: 70%; /* Largura da linha no hover */
+            transform: translateX(-50%) scaleX(1);
+        }
+
+        .nav-link.active {
+            color: var(--white); /* Cor para o link ativo */
+            font-weight: 600; /* Ativo mais negrito */
+        }
+
+        .nav-link.active::after {
+            width: 70%;
+            transform: translateX(-50%) scaleX(1);
+            background-color: var(--white);
+        }
+
+        /* Enhanced Menu Buttons - Clean and Simple */
+        .menu-buttons {
+            display: flex;
+            gap: 10px; /* Espaçamento reduzido */
+            margin-left: 20px;
+        }
+
+        .menu-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 18px; /* Padding reduzido */
+            border-radius: 5px; /* Bordas menos arredondadas */
+            font-weight: 500; /* Peso da fonte ajustado */
+            text-decoration: none;
+            transition: var(--transition);
+            overflow: hidden;
+            position: relative;
+            box-shadow: none; /* Remover sombra padrão */
+        }
+
+        .login-btn {
+            background-color: transparent;
+            color: var(--white);
+            border: 1px solid rgba(255, 255, 255, 0.5); /* Borda mais sutil */
+        }
+
+        .header.scrolled .login-btn {
+            background-color: transparent;
+            color: var(--white);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .signup-btn {
+            background-color: var(--white); /* Botão de cadastro branco */
+            color: var(--primary-color); /* Texto azul */
+        }
+
+        /* Remover efeitos de ripple e 3D lift para um visual mais clean */
+        .menu-btn::after, .menu-btn::before {
+            display: none;
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-2px); /* Efeito de leve levantamento no hover */
+            box-shadow: var(--shadow-sm); /* Sombra sutil no hover */
+        }
+
+        .menu-btn:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        /* Hero Section - Clean and Focused */
+        .hero {
+            height: 85vh; /* Altura ajustada */
+            min-height: 550px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start; /* Conteúdo alinhado à esquerda */
+            text-align: left; /* Texto alinhado à esquerda */
+            color: white;
+            position: relative;
+            overflow: hidden;
+            padding-left: 5%; /* Espaçamento do lado esquerdo */
+        }
+
+        #background-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            filter: brightness(0.5); /* Escurecer mais o vídeo para melhor legibilidade */
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4); /* Overlay ajustado */
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 700px; /* Largura máxima do conteúdo */
+            padding: 0; /* Remover padding extra */
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero-title {
+            font-size: 3.2rem; /* Tamanho do título ajustado */
+            margin-bottom: 15px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem; /* Tamanho do subtítulo ajustado */
+            margin-bottom: 30px;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        /* Button Groups - Clean and Consistent */
+        .btn-group {
+            display: flex;
+            justify-content: flex-start; /* Botões alinhados à esquerda */
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 25px; /* Padding ajustado */
+            border-radius: 5px; /* Bordas menos arredondadas */
+            font-weight: 600;
+            text-decoration: none;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: none; /* Remover sombra padrão */
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: var(--shadow-sm); /* Sombra sutil */
+        }
+
+        .btn-outline {
+            border: 1px solid white; /* Borda mais fina */
+            color: white;
+            background-color: transparent;
+        }
+
+        /* Remover animação de pulso para um visual mais clean */
+        .btn-primary:hover {
+            animation: none;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-outline:hover {
+            background-color: white;
+            color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Parking Map Section - Clean Layout */
+        .parking-section {
+            padding: 80px 0;
+            background-color: var(--white);
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title h2 {
+            font-size: 2.2rem; /* Tamanho do título ajustado */
+            color: var(--dark-color);
+            position: relative;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .section-title h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px; /* Posição da linha ajustada */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px; /* Largura da linha ajustada */
+            height: 3px; /* Espessura da linha ajustada */
+            background: var(--primary-color); /* Cor da linha primária */
+            border-radius: 2px;
+        }
+
+        /* Map Container - Clean and Defined (from mapa.html) */
+        .container {
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            max-width: 1000px;
+            width: 95%;
+            border: 3px solid var(--primary);
+            margin: 0 auto; /* Centraliza o container */
+        }
+
+        .header-map { /* Renomeado para evitar conflito com o header principal */
+            background: var(--dark);
+            padding: 20px 30px;
+            color: var(--white);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .logo-map { /* Renomeado para evitar conflito com o logo principal */
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .logo-map i {
+            color: var(--primary);
+        }
+
+        .availability-alert-map { /* Renomeado para evitar conflito */
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .availability-alert-map.warning {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 20px;
+            border-radius: 12px;
+        }
+
+        .status-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .status-label {
+            font-size: 11px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .main-content-map { /* Renomeado para evitar conflito */
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 500px;
+        }
+
+        .sidebar {
+            background: var(--light-gray);
+            padding: 20px;
+            border-right: 1px solid #e5e7eb;
+        }
+
+        .side-section {
+            margin-bottom: 25px;
+        }
+
+        .side-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--dark);
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .side-title i {
+            color: var(--primary);
+            font-size: 16px;
+        }
+
+        .legend-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background: var(--white);
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            font-size: 13px;
+        }
+
+        .legend-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .legend-icon.priority-icon {
+            background: var(--priority);
+        }
+
+        .legend-icon.priority-icon::before {
+            content: "\f1b9";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            font-size: 12px;
+            color: var(--white);
+        }
+
+        .legend-icon.free-icon {
+            background: var(--success);
+        }
+
+        .legend-icon.free-icon::before {
+            content: "\f1b9";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            font-size: 12px;
+            color: var(--white);
+        }
+
+        .legend-icon.occupied-icon {
+            background: var(--danger);
+        }
+
+        .legend-icon.occupied-icon::before {
+            content: "\f1b9";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            font-size: 12px;
+            color: rgba(0, 0, 0, 0.7);
+        }
+
+        .legend-icon.reserved-icon {
+            background: var(--reserved);
+        }
+
+        .legend-icon.reserved-icon::before {
+            content: "\f1b9";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            font-size: 12px;
+            color: var(--white);
+        }
+
+        .controls-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .control-btn {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: var(--white);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .control-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .control-btn.warning {
+            background: var(--reserved);
+            color: var(--dark);
+        }
+
+        .control-btn.warning:hover {
+            background: #ca8a04;
+        }
+
+        .control-btn.secondary {
+            background: var(--light-gray);
+            color: var(--dark);
+            border: 1px solid #d1d5db;
+        }
+
+        .control-btn.secondary:hover {
+            background: var(--white);
+        }
+
+        /* Botão Cancelar Reserva */
+        .control-btn.cancel {
+            background: var(--danger-color);
+            color: var(--white);
+        }
+
+        .control-btn.cancel:hover {
+            background: #c82333;
+            transform: translateY(-1px);
+        }
+
+        .control-btn.cancel:disabled {
+            background: var(--secondary-color);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .control-btn.cancel:disabled:hover {
+            background: var(--secondary-color);
+            transform: none;
+        }
+
+        .selection-info {
+            background: var(--white);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .selection-info h4 {
+            color: var(--dark);
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .selection-info p {
+            color: var(--gray);
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .map-container-full { /* Renomeado para evitar conflito */
+            padding: 20px;
+            background: var(--map-bg);
+            position: relative;
+        }
+
+        .map-header-full { /* Renomeado para evitar conflito */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .map-title-full { /* Renomeado para evitar conflito */
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .search-area-map { /* Renomeado para evitar conflito */
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: var(--white);
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .search-input-map { /* Renomeado para evitar conflito */
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .search-input-map:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        .search-btn-map { /* Renomeado para evitar conflito */
+            padding: 10px 16px;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+        }
+
+        .search-btn-map:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Container para o mapa com as vagas sobrepostas */
+        .map-with-spots {
+            position: relative;
+            width: 90%;
+            height: 470px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto; /* Centraliza o container */
+        }
+
+        .map-image {
+            width: 90%;
+            height: auto;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .parking-spots-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 145%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .parking-spots-container {
+            position: relative;
+            width: 80%;
+            height: 60%;
+        }
+
+        .parking-spot {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            transform: translate(-50%, -50%);
+        }
+
+        .parking-spot:hover {
+            transform: translate(-50%, -50%) scale(1.15);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            border-color: var(--white);
+            z-index: 10;
+        }
+
+        .parking-spot.free {
+            background: var(--success);
+        }
+
+        .parking-spot.priority {
+            background: var(--priority);
+        }
+
+        .parking-spot.occupied {
+            background: var(--danger);
+        }
+
+        .parking-spot.reserved {
+            background: var(--warning); /* Usando warning para reservado */
+        }
+
+        .parking-spot::before {
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            font-size: 14px;
+            color: var(--white);
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .parking-spot.priority::before {
+            content: "\f1b9";
+        }
+
+        .parking-spot.free::before {
+            content: "\f1b9";
+        }
+
+        .parking-spot.occupied::before {
+            content: "\f1b9";
+            color: rgba(0, 0, 0, 0.7);
+        }
+
+        .parking-spot.reserved::before {
+            content: "\f1b9";
+        }
+
+        .spot-info-map { /* Renomeado para evitar conflito */
+            position: absolute;
+            background: var(--white);
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border: 2px solid var(--primary);
+            z-index: 100;
+            min-width: 180px;
+            display: none;
+            font-size: 12px;
+        }
+
+        .spot-info-map h4 {
+            color: var(--dark);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .spot-info-map p {
+            margin: 3px 0;
+            color: var(--gray);
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        .footer-map { /* Renomeado para evitar conflito */
+            background: var(--dark);
+            color: var(--white);
+            padding: 15px;
+            text-align: center;
+            font-size: 11px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .notification-map { /* Renomeado para evitar conflito */
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: var(--white);
+            padding: 10px 16px;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            font-size: 13px;
+        }
+
+        .grid-controls {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        /* Plans Section - Clean Cards */
+        .plans-section {
+            padding: 80px 0;
+            background-color: var(--light-color);
+        }
+
+        .plans-carousel-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            overflow: hidden; /* Adicionado para corrigir o bug */
+        }
+
+        .plans-carousel-wrapper {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+            border-radius: 8px; /* Mantém as bordas arredondadas */
+        }
+
+        .plans-carousel-item {
+            min-width: 100%;
+            box-sizing: border-box;
+            padding: 0 10px; /* Espaçamento reduzido entre cards */
+            display: flex;
+            justify-content: center;
+        }
+
+        .plans-carousel-item .plan-card {
+            width: 100%;
+            max-width: 320px; /* Largura máxima do card ajustada */
+        }
+
+        .plans-carousel-nav {
+            position: absolute; /* Adicionado para posicionar as setas fora do fluxo normal */
+            top: 50%; /* Centraliza verticalmente */
+            transform: translateY(-50%); /* Ajusta para o centro exato */
+            width: 100%; /* Ocupa toda a largura do pai */
+            display: flex;
+            justify-content: space-between;
+            padding: 0 10px; /* Adiciona um padding para as setas não ficarem coladas nas bordas */
+            box-sizing: border-box; /* Garante que o padding não aumente a largura */
+            pointer-events: none; /* Permite cliques através do nav para o wrapper */
+            z-index: 10; /* Garante que as setas fiquem acima do conteúdo */
+        }
+
+        .plans-carousel-nav button {
+            pointer-events: auto; /* Permite cliques nos botões */
+            background-color: rgba(0, 0, 0, 0.4); /* Cor mais suave para botões de navegação */
+            color: white;
+            border: none;
+            padding: 12px 8px; /* Padding ajustado */
+            cursor: pointer;
+            font-size: 1.2rem; /* Tamanho da fonte ajustado */
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        .plans-carousel-nav button:hover {
+            background-color: rgba(0, 0, 0, 0.6);
+        }
+
+        .plans-carousel-dots {
+            margin-top: 15px; /* Espaçamento ajustado */
+            text-align: center; /* Centraliza os dots */
+        }
+
+        .plans-carousel-dot {
+            width: 8px; /* Tamanho do dot ajustado */
+            height: 8px;
+            background-color: var(--gray-color);
+            border-radius: 50%;
+            margin: 0 4px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            display: inline-block; /* Garante que os dots fiquem na mesma linha */
+        }
+
+        .plans-carousel-dot.active {
+            background-color: var(--primary-color);
+        }
+
+        .plan-card {
+            background-color: var(--white);
+            border-radius: 8px; /* Bordas mais suaves */
+            box-shadow: var(--shadow-md); /* Sombra sutil */
+            overflow: hidden;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 420px; /* Altura mínima ajustada */
+        }
+
+        .plan-card:hover {
+            transform: translateY(-5px); /* Leve levantamento no hover */
+            box-shadow: var(--shadow-lg); /* Sombra mais proeminente no hover */
+        }
+
+        .plan-header {
+            background: var(--primary-color); /* Fundo azul sólido */
+            color: white;
+            padding: 25px 20px; /* Padding ajustado */
+            text-align: center;
+        }
+
+        .plan-card.popular .plan-header {
+            background: var(--secondary-color); /* Cor secundária para popular */
+        }
+
+        .plan-title {
+            font-size: 1.6rem; /* Tamanho do título ajustado */
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .plan-price {
+            font-size: 3rem; /* Tamanho do preço ajustado */
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .plan-price span {
+            font-size: 1.1rem; /* Tamanho do span ajustado */
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        .plan-period {
+            font-size: 0.9rem; /* Tamanho do período ajustado */
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .plan-body {
+            padding: 25px 20px; /* Padding ajustado */
+            flex-grow: 1;
+        }
+
+        .plan-features {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px; /* Espaçamento ajustado */
+        }
+
+        .plan-features li {
+            display: flex;
+            align-items: center;
+            font-size: 0.95rem; /* Tamanho da fonte ajustado */
+            color: var(--dark-color);
+        }
+
+        .plan-features li i {
+            margin-right: 8px; /* Espaçamento ajustado */
+            font-size: 1.1rem; /* Tamanho do ícone ajustado */
+        }
+
+        .plan-footer {
+            padding: 15px; /* Padding ajustado */
+            text-align: center;
+        }
+
+        .plan-card .btn {
+            width: 90%; /* Largura do botão ajustada */
+            padding: 10px 20px; /* Padding ajustado */
+            font-size: 0.95rem; /* Tamanho da fonte ajustado */
+            border-radius: 5px; /* Bordas menos arredondadas */
+            box-shadow: var(--shadow-sm); /* Sombra sutil */
+        }
+
+        .plan-card.popular {
+            border: 2px solid var(--secondary-color); /* Borda mais fina */
+            transform: scale(1.02); /* Escala menor para popular */
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: visible;
+        }
+
+        .plan-card.popular::after {
+            content: 'MAIS POPULAR';
+            position: absolute;
+            top: 15px; /* Posição ajustada */
+            right: -30px; /* Posição ajustada */
+            background: var(--secondary-color);
+            color: white;
+            padding: 4px 30px; /* Padding ajustado */
+            font-size: 0.7rem; /* Tamanho da fonte ajustado */
+            font-weight: bold;
+            transform: rotate(45deg);
+            box-shadow: var(--shadow-sm);
+            z-index: 1;
+        }
+
+        /* Contact Section Styles - Clean and Structured */
+        .contact-section {
+            padding: 80px 0;
+            background-color: var(--white);
+        }
+
+        .contact-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* Colunas ajustadas */
+            gap: 30px; /* Espaçamento ajustado */
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .contact-info, .contact-form {
+            background-color: var(--light-color);
+            padding: 25px; /* Padding ajustado */
+            border-radius: 8px; /* Bordas mais suaves */
+            box-shadow: var(--shadow-md); /* Sombra sutil */
+        }
+
+        .contact-info h3, .contact-form h3 {
+            font-size: 1.6rem; /* Tamanho do título ajustado */
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            position: relative;
+            font-weight: 600;
+        }
+
+        .contact-info h3::after, .contact-form h3::after {
+            content: '';
+            position: absolute;
+            bottom: -8px; /* Posição da linha ajustada */
+            left: 0;
+            width: 40px; /* Largura da linha ajustada */
+            height: 2px; /* Espessura da linha ajustada */
+            background: var(--primary-color);
+            border-radius: 1px;
+        }
+
+        .contact-info ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .contact-info ul li {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px; /* Espaçamento ajustado */
+            font-size: 1rem; /* Tamanho da fonte ajustado */
+            color: var(--gray-color);
+        }
+
+        .contact-info ul li i {
+            color: var(--primary-color);
+            margin-right: 12px; /* Espaçamento ajustado */
+            font-size: 1.3rem; /* Tamanho do ícone ajustado */
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .contact-form .form-group {
+            margin-bottom: 15px;
+        }
+
+        .contact-form label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--dark-color);
+            font-size: 0.95rem;
+        }
+
+        .contact-form input[type="text"],
+        .contact-form input[type="email"],
+        .contact-form textarea {
+            width: 100%;
+            padding: 10px 12px; /* Padding ajustado */
+            border: 1px solid #ced4da;
+            border-radius: 5px; /* Bordas mais suaves */
+            font-family: var(--font-main);
+            font-size: 0.95rem; /* Tamanho da fonte ajustado */
+            transition: var(--transition-short);
+        }
+
+        .contact-form input[type="text"]:focus,
+        .contact-form input[type="email"]:focus,
+        .contact-form textarea:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2); /* Sombra de foco azul */
+        }
+
+        .contact-form textarea {
+            resize: vertical;
+            min-height: 100px; /* Altura mínima ajustada */
+        }
+
+        .contact-form button {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 25px; /* Padding ajustado */
+            border: none;
+            border-radius: 5px; /* Bordas mais suaves */
+            font-size: 1rem; /* Tamanho da fonte ajustado */
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .contact-form button:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Footer Styles - Clean and Professional */
+        .footer {
+            background: var(--dark-color); /* Fundo escuro sólido */
+            color: var(--white);
+            padding: 4rem 0 2rem; /* Padding ajustado */
+            position: relative;
+            clip-path: none; /* Remover clip-path */
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); /* Colunas ajustadas */
+            gap: 2.5rem; /* Espaçamento ajustado */
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            margin-bottom: 2.5rem;
+        }
+
+        .footer-section h3 {
+            font-size: 1.3rem; /* Tamanho do título ajustado */
+            margin-bottom: 1.2rem;
+            color: var(--white);
+            position: relative;
+            padding-bottom: 0.4rem;
+            font-weight: 600;
+        }
+
+        .footer-section h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 35px; /* Largura da linha ajustada */
+            height: 2px; /* Espessura da linha ajustada */
+            background: var(--primary-color);
+            border-radius: 1px;
+        }
+
+        .footer-section p, .footer-section ul {
+            font-size: 0.95rem; /* Tamanho da fonte ajustado */
+            line-height: 1.7;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .footer-section ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.7rem; /* Espaçamento ajustado */
+        }
+
+        .footer-section ul li i {
+            margin-right: 8px; /* Espaçamento ajustado */
+            color: var(--primary-color);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 0.8rem; /* Espaçamento ajustado */
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px; /* Tamanho ajustado */
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            color: var(--white);
+            transition: var(--transition);
+            font-size: 1.1rem; /* Tamanho do ícone ajustado */
+        }
+
+        .social-links a:hover {
+            background: var(--primary-color);
+            transform: translateY(-2px) scale(1.05); /* Efeito de levantamento e escala sutil */
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem; /* Tamanho da fonte ajustado */
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px); /* Distância menor */
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            .hero-subtitle {
+                font-size: 1.1rem;
+            }
+            .hero {
+                text-align: center;
+                justify-content: center;
+                padding-left: 0;
+            }
+            .btn-group {
+                justify-content: center;
+            }
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .footer-section h3::after {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+            .footer-section ul {
+                display: inline-block;
+                text-align: left;
+            }
+            .social-links {
+                justify-content: center;
+            }
+            .plan-card.popular::after {
+                right: -25px;
+                padding: 4px 25px;
+                font-size: 0.65rem;
+                top: 10px;
+            }
+            .plans-carousel-item {
+                padding: 0 5px;
+            }
+            .main-content-map { /* Ajuste para o mapa */
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+            .header-map { /* Ajuste para o mapa */
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            .status-bar {
+                width: 100%;
+                justify-content: center;
+            }
+            .parking-grid { /* Removido, pois o mapa agora usa overlay */
+                display: none;
+            }
+            .column-labels { /* Removido, pois o mapa agora usa overlay */
+                display: none;
+            }
+            .map-with-spots {
+                height: 300px;
+            }
+            .parking-spot {
+                width: 25px;
+                height: 25px;
+            }
+            .map-image {
+                width: 95%;
+            }
+            .parking-spots-container {
+                width: 95%;
+                height: 95%;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .menu-buttons {
+                display: none; /* Esconder botões de menu em telas muito pequenas */
+            }
+            .hero-title {
+                font-size: 2rem;
+            }
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+            .btn-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .btn {
+                width: 80%;
+                margin: 0 auto;
+            }
+            .plan-card.popular::after {
+                right: -20px;
+                padding: 3px 20px;
+                font-size: 0.6rem;
+                top: 8px;
+            }
+        }
+
+        /* Modal Styles - Clean and Focused */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5); /* Overlay mais suave */
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            padding: 25px; /* Padding ajustado */
+            border-radius: 10px; /* Bordas mais suaves */
+            box-shadow: var(--shadow-lg); /* Sombra proeminente */
+            position: relative;
+            width: 90%;
+            max-width: 400px; /* Largura máxima ajustada */
+            animation: fadeIn 0.3s ease-out;
+            border: 1px solid var(--primary-color); /* Borda primária */
+        }
+
+        .close-button {
+            color: var(--gray-color);
+            font-size: 26px; /* Tamanho ajustado */
+            font-weight: bold;
+            position: absolute;
+            top: 8px; /* Posição ajustada */
+            right: 15px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .close-button:hover,
+        .close-button:focus {
+            color: var(--primary-color);
+        }
+
+        .modal h2 {
+            color: var(--dark-color);
+            margin-bottom: 18px; /* Espaçamento ajustado */
+            text-align: center;
+            font-size: 22px; /* Tamanho do título ajustado */
+            border-bottom: 1px solid var(--primary-color); /* Borda mais fina */
+            padding-bottom: 8px;
+        }
+
+        .modal-spot-details {
+            margin-bottom: 18px;
+            padding: 12px; /* Padding ajustado */
+            background: var(--light-color);
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+        }
+
+        .modal-spot-details p {
+            margin: 6px 0;
+            font-size: 14px; /* Tamanho da fonte ajustado */
+            color: var(--dark-color);
+        }
+
+        .modal-spot-details p strong {
+            color: var(--primary-color);
+        }
+
+        .modal-form {
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--dark-color);
+            font-size: 0.95rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            font-size: 0.95rem;
+            font-family: var(--font-main);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2);
+        }
+
+        .modal-spot-details .status-indicator {
+            display: inline-block;
+            width: 10px; /* Tamanho ajustado */
+            height: 10px;
+            border-radius: 50%;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+        }
+
+        .modal-actions .control-btn {
+            flex: 1;
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 15px; /* Posição ajustada */
+            right: 15px;
+            background: var(--primary-color);
+            color: var(--white);
+            padding: 8px 14px; /* Padding ajustado */
+            border-radius: 5px;
+            box-shadow: var(--shadow-md);
+            z-index: 1000;
+            font-size: 12px; /* Tamanho da fonte ajustado */
+        }
+
+        /* User Profile Panel Styles - Clean and Functional */
+        .user-profile-panel {
+            position: absolute;
+            top: 60px; /* Ajuste conforme a altura do seu header */
+            right: 15px;
+            width: 300px; /* Largura ajustada */
+            background: var(--white);
+            border-radius: 8px; /* Bordas mais suaves */
+            box-shadow: var(--shadow-lg); /* Sombra proeminente */
+            z-index: 1000;
+            overflow: hidden;
+            display: none;
+            animation: slideIn 0.2s ease-out; /* Animação mais rápida */
+        }
+
+        .profile-header {
+            background: var(--primary-color); /* Fundo azul sólido */
+            padding: 15px; /* Padding ajustado */
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-avatar {
+            width: 50px; /* Tamanho ajustado */
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15); /* Fundo mais suave */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .profile-info h3 {
+            margin: 0;
+            font-size: 16px; /* Tamanho da fonte ajustado */
+            font-weight: 600;
+        }
+
+        .profile-info p {
+            margin: 4px 0 0;
+            font-size: 13px; /* Tamanho da fonte ajustado */
+            opacity: 0.9;
+        }
+
+        .profile-body {
+            padding: 15px;
+        }
+
+        .profile-section {
+            margin-bottom: 18px; /* Espaçamento ajustado */
+        }
+
+        .profile-section h4 {
+            font-size: 13px; /* Tamanho da fonte ajustado */
+            color: var(--dark-color);
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #e9ecef; /* Borda suave */
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+
+        .profile-section h4 i {
+            color: var(--primary-color);
+        }
+
+        .profile-details {
+            display: grid;
+            gap: 10px; /* Espaçamento ajustado */
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px; /* Tamanho da fonte ajustado */
+            color: var(--gray-color);
+        }
+
+        .detail-item i {
+            width: 18px; /* Tamanho ajustado */
+            color: var(--primary-color);
+        }
+
+        .profile-footer {
+            padding: 12px 15px;
+            background: var(--light-color);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .profile-btn {
+            padding: 7px 14px; /* Padding ajustado */
+            border: none;
+            border-radius: 5px; /* Bordas mais suaves */
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px; /* Tamanho do fonte ajustado */
+            transition: var(--transition-short);
+        }
+
+        .profile-btn.primary {
+            background: var(--primary-color);
+            color: var(--white);
+        }
+
+        .profile-btn.primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .profile-btn.secondary {
+            background: var(--light-color);
+            color: var(--dark-color);
+            border: 1px solid #ced4da;
+        }
+
+        .profile-btn.secondary:hover {
+            background: var(--white);
+        }
+
+        .close-profile {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: var(--white);
+            width: 22px; /* Tamanho ajustado */
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-short);
+            font-size: 12px;
+        }
+
+        .close-profile:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .user-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px; /* Tamanho ajustado */
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            color: var(--white);
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            margin-left: 15px;
+            font-size: 16px;
+        }
+
+        .header.scrolled .user-btn {
+            background: rgba(255, 255, 255, 0.15);
+            color: var(--white);
+        }
+
+        .user-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.05);
+        }
+
+        .user-btn.active {
+            background: var(--white);
+            color: var(--primary-color);
+        }
+
+        .header.scrolled .user-btn.active {
+            background: var(--white);
+            color: var(--primary-color);
+        }
+
+        /* New style for contact button */
+     .contact-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 20px;          /* espaçamento horizontal */
+    border-radius: 20px;      /* bordas arredondadas estilo "pill" */
+    background: var(--white);
+    color: var(--primary-color);
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    border: none;
+    margin-left: 10px;        /* espaço à esquerda do botão de usuário */
+    transition: var(--transition);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    user-select: none;
+    white-space: nowrap;      /* evita quebra de linha */
+}
+        .contact-btn:hover {
+    background: rgba(255, 255, 255, 0.9);
+    transform: scale(1.05);
+}
+
+        .header.scrolled .contact-btn {
+            background: var(--white);
+            color: var(--primary-color);
+        }
+
+    /* Estilos para o container do chatbot (fixo no canto inferior direito) */
+    .chatbot-container {
+        position: fixed;
+        bottom: 90px; /* Acima do botão de toggle */
+        right: 25px;
+        width: 100%;
+        max-width: 400px; /* Largura ajustada para melhor visualização */
+        height: 550px; /* Altura ajustada */
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+        overflow: hidden;
+        border: 1px solid var(--primary-color); /* Borda com cor primária */
+        transition: all 0.3s ease-in-out;
+        font-size: 14px;
+        user-select: none;
+        font-weight: 500;
+        z-index: 998; /* Abaixo do botão de toggle */
+        transform: translateY(100%) scale(0.8); /* Escondido e menor */
+        opacity: 0;
+        pointer-events: none; /* Não interage quando escondido */
+    }
+
+    .chatbot-container.active {
+        transform: translateY(0) scale(1); /* Visível e tamanho normal */
+        opacity: 1;
+        pointer-events: auto; /* Interage quando visível */
+    }
+
+    /* Estilos do cabeçalho do chat */
+    .chat-header {
+        background: var(--primary-color); /* Cor primária */
+        color: white;
+        padding: 15px 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        font-weight: 600;
+        font-size: 1.1rem;
+        border-top-left-radius: 15px;
+        border-top-right-radius: 15px;
+    }
+    .chat-icon {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-shrink: 0;
+    }
+    .chat-icon svg {
+        width: 20px;
+        height: 20px;
+        stroke: white;
+        stroke-width: 2;
+    }
+    .chat-status {
+        font-size: 0.8rem;
+        opacity: 0.9;
+        font-weight: 400;
+    }
+
+    /* Estilos da área de mensagens */
+    .messages-container {
+        flex: 1;
+        background: #f9fafb; /* Fundo mais claro */
+        padding: 15px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--primary-color) #f1f1f1;
+    }
+    .messages-container::-webkit-scrollbar {
+        width: 6px;
+    }
+    .messages-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+    }
+    .messages-container::-webkit-scrollbar-thumb {
+        background: var(--primary-color);
+        border-radius: 3px;
+    }
+
+    .message {
+        max-width: 80%;
+        padding: 10px 15px;
+        border-radius: 15px;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        animation: fadeInMessage 0.3s ease forwards;
+    }
+    .message.bot {
+        background: #e6f7ff; /* Azul claro para bot */
+        color: #0056b3;
+        align-self: flex-start;
+        border-bottom-left-radius: 5px;
+    }
+    .message.bot .icon-wrapper {
+        flex-shrink: 0;
+        width: 30px;
+        height: 30px;
+        background: var(--primary-color);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .message.bot .icon-wrapper svg {
+        width: 16px;
+        height: 16px;
+        stroke: white;
+        stroke-width: 1.5;
+    }
+    .message.user {
+        background: var(--primary-color); /* Cor primária para usuário */
+        color: white;
+        align-self: flex-end;
+        border-bottom-right-radius: 5px;
+    }
+    .message-text {
+        flex: 1;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+    .message-time {
+        font-size: 0.7rem;
+        opacity: 0.6;
+        margin-top: 5px;
+        text-align: right;
+        font-family: monospace;
+    }
+    .typing-indicator {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: #e6f7ff;
+        padding: 10px 15px;
+        border-radius: 15px;
+        border-bottom-left-radius: 5px;
+        width: fit-content;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        animation: fadeInMessage 0.3s ease forwards;
+        margin-left: 38px; /* Alinhar com o ícone do bot */
+    }
+    .typing-dot {
+        width: 7px;
+        height: 7px;
+        background: var(--primary-color);
+        border-radius: 50%;
+        animation: bounce 1.4s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(1) { animation-delay: 0s; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    /* Estilos da área de input */
+    .input-area {
+        padding: 15px 20px;
+        border-top: 1px solid #eee;
+        background: white;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        border-bottom-left-radius: 15px;
+        border-bottom-right-radius: 15px;
+    }
+    .message-input {
+        flex: 1;
+        padding: 10px 15px;
+        border: 1px solid #ccc;
+        border-radius: 20px;
+        font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.2s ease;
+    }
+    .message-input:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(var(--primary-color-rgb), 0.2);
+    }
+    .send-button {
+        background: var(--primary-color);
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: background-color 0.2s ease, transform 0.1s ease;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .send-button:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+    }
+    .send-button:hover:not(:disabled) {
+        background: var(--primary-hover);
+        transform: scale(1.05);
+    }
+    .send-button svg {
+        stroke: white;
+        stroke-width: 2;
+        width: 18px;
+        height: 18px;
+    }
+
+    /* Estilos das perguntas pré-definidas */
+    .predefined-questions {
+        background: #f0f8ff; /* Fundo mais claro */
+        border-top: 1px solid #e0e0e0;
+        padding: 10px 15px;
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        border-bottom-left-radius: 15px;
+        border-bottom-right-radius: 15px;
+    }
+    .predefined-question {
+        background: var(--primary-color);
+        color: white;
+        padding: 8px 12px;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        transition: background-color 0.2s ease, box-shadow 0.2s ease;
+        flex-shrink: 0;
+    }
+    .predefined-question:hover {
+        background: var(--primary-hover);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    /* Animações */
+    @keyframes fadeInMessage {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounce {
+        0%, 60%, 100% { transform: translateY(0); opacity: 0.6; }
+        30% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    /* Botão de alternar o chatbot */
+    .chatbot-toggle-button {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        width: 60px;
+        height: 60px;
+        background-color: var(--primary-color);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        box-shadow: var(--shadow-lg);
+        z-index: 999;
+        transition: all 0.3s ease;
+        animation: pulse 2s infinite; /* Mantém a animação de pulso */
+    }
+    
+    .chatbot-toggle-button:hover {
+        transform: scale(1.1);
+        background-color: var(--primary-hover);
+    }
+    
+    .chatbot-toggle-button i {
+        color: white;
+        font-size: 24px;
+    }
+
+    /* Media Queries para responsividade */
+    @media (max-width: 768px) {
+        .chatbot-container {
+            bottom: 80px;
+            right: 15px;
+            max-width: 90%;
+            height: 500px;
+        }
+        .chatbot-toggle-button {
+            bottom: 15px;
+            right: 15px;
+            width: 50px;
+            height: 50px;
+        }
+        .chatbot-toggle-button i {
+            font-size: 20px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .chatbot-container {
+            bottom: 70px;
+            right: 10px;
+            max-width: calc(100% - 20px); /* Ocupa quase toda a largura */
+            height: 450px;
+            border-radius: 10px;
+        }
+        .chat-header {
+            padding: 12px 15px;
+            font-size: 1rem;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+        .chat-icon {
+            width: 30px;
+            height: 30px;
+        }
+        .chat-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+        .messages-container {
+            padding: 10px;
+            gap: 8px;
+        }
+        .message {
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            border-radius: 12px;
+        }
+        .input-area {
+            padding: 10px 15px;
+            gap: 8px;
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+        }
+        .message-input {
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+        .send-button {
+            width: 35px;
+            height: 35px;
+        }
+        .send-button svg {
+            width: 16px;
+            height: 16px;
+        }
+        .predefined-questions {
+            padding: 8px 10px;
+            gap: 6px;
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+        }
+        .predefined-question {
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            border-radius: 12px;
+        }
+    }
+    </style>
+</head>
+<body>
+    <!-- Header & Navigation -->
+    <header class="header">
+        <div class="header-container">
+            <a href="#" class="logo">
+                <i class="fas fa-parking"></i>
+                <span>WestPark</span>
+            </a>
+            
+            <nav class="nav">
+                <ul class="nav-links">
+                    <li><a href="#home" class="nav-link">Início</a></li>
+                    <li><a href="#mapa" class="nav-link">Mapa</a></li>
+                    <li><a href="#planos" class="nav-link">Planos</a></li>
+                </ul>
+                
+                <div class="menu-buttons">
+                    <a href="login.html" class="menu-btn login-btn" id="loginBtn">Entrar</a>
+                    <a href="registration.html" class="menu-btn signup-btn" id="signupBtn">Cadastrar</a>
+                    
+                    <button class="contact-btn" onclick="openContactPage()">
+                        Contato
+                    </button>
+
+                    <button class="user-btn" id="userBtn">
+                        <i class="fas fa-user"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- User Profile Panel -->
+    <div class="user-profile-panel" id="userProfilePanel">
+        <button class="close-profile" id="closeProfile">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="profile-info">
+                <h3 id="panelUserName"></h3>
+                <p id="panelUserEmail"></p>
+            </div>
+        </div>
+        <div class="profile-body">
+            <div class="profile-section">
+                <h4><i class="fas fa-id-card"></i> Informações Pessoais</h4>
+                <div class="profile-details">
+                    <div class="detail-item">
+                        <i class="fas fa-phone"></i>
+                        <span id="panelUserPhone"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-id-card"></i>
+                        <span id="panelUserCPF"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-car"></i>
+                        <span id="panelUserVehicle"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile-section">
+                <h4><i class="fas fa-receipt"></i> Assinatura Atual</h4>
+                <div class="profile-details">
+                    <div class="detail-item">
+                        <i class="fas fa-tag"></i>
+                        <span id="panelSubscriptionPlan"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <span id="panelSubscriptionValidUntil"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-parking"></i>
+                        <span id="panelAvailableSpots"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="profile-section">
+                <h4><i class="fas fa-history"></i> Última Reserva</h4>
+                <div class="profile-details">
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span id="panelLastReservationSpot"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span id="panelLastReservationDate"></span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-clock"></i>
+                        <span id="panelLastReservationTime"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="profile-footer">
+            <button class="profile-btn secondary">
+                <i class="fas fa-cog"></i> Configurações
+            </button>
+            <button class="profile-btn primary" id="logoutPanelBtn">
+                <i class="fas fa-sign-out-alt"></i> Sair
+            </button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <video autoplay muted loop id="background-video">
+            <source src="estacionamento.mp4" type="video/mp4">
+            Seu navegador não suporta vídeos HTML5.
+        </video>
+        <div class="hero-content">
+            <h1 class="hero-title">Estacionamento Inteligente</h1>
+            <p class="hero-subtitle">Encontre e reserve vagas em tempo real com nosso sistema avançado de sensores</p>
+            
+            <div class="btn-group">
+                <a href="#mapa" class="btn btn-primary">Ver Vagas Disponíveis</a>
+                <a href="#planos" class="btn btn-outline">Conhecer Planos</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Parking Map Section -->
+    <section class="parking-section animate-on-scroll" id="mapa">
+        <div class="section-title">
+            <h2>Mapa de Vagas</h2>
+        </div>
+        
+        <div class="container">
+            <div class="header-map">
+                <div class="logo-map">
+                    <i class="fas fa-car"></i>
+                    <span>Space Alert</span>
+                </div>
+                <div class="availability-alert-map" id="availabilityAlert">
+                    <i class="fas fa-bell"></i>
+                    <span id="freeSpacesCount">32</span> Vagas Livres Disponíveis!
+                </div>
+            </div>
+
+            <div class="main-content-map">
+                <div class="sidebar">
+                    <div class="side-section">
+                        <h3 class="side-title">
+                            <i class="fas fa-list"></i>
+                            Legenda de Status
+                        </h3>
+                        <div class="legend-grid">
+                            <div class="legend-item">
+                                <div class="legend-icon priority-icon"></div>
+                                <span>Vagas Prioritárias</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-icon free-icon"></div>
+                                <span>Vagas Disponíveis</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-icon occupied-icon"></div>
+                                <span>Vagas Ocupadas</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-icon reserved-icon"></div>
+                                <span>Vagas Reservadas</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="side-section">
+                        <h3 class="side-title">
+                            <i class="fas fa-cog"></i>
+                            Controles de Vagas
+                        </h3>
+                        <div class="controls-grid">
+                            <button class="control-btn" onclick="refreshMap()">
+                                <i class="fas fa-sync"></i>
+                                Atualizar Status
+                            </button>
+                            <button class="control-btn" onclick="findAvailable()">
+                                <i class="fas fa-search"></i>
+                                Encontrar Vaga Livre
+                            </button>
+                            <button class="control-btn warning" onclick="reserveSelectedSpot()">
+                                <i class="fas fa-lock"></i>
+                                Reservar Vaga
+                            </button>
+                            <!-- NOVO BOTÃO CANCELAR RESERVA -->
+                            <button class="control-btn cancel" onclick="cancelReservation()" id="cancelReservationBtn" disabled>
+                                <i class="fas fa-times"></i>
+                                Cancelar Reserva
+                            </button>
+                            <button class="control-btn secondary" onclick="showStats()">
+                                <i class="fas fa-chart-bar"></i>
+                                Estatísticas
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="side-section">
+                        <h3 class="side-title">
+                            <i class="fas fa-info-circle"></i>
+                            Vaga Selecionada
+                        </h3>
+                        <div class="selection-info" id="selectionInfo">
+                            <h4>Nenhuma vaga selecionada</h4>
+                            <p>Clique em uma vaga para ver detalhes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="map-container-full">
+                    <div class="map-header-full">
+                        <h2 class="map-title-full">Nível 1 de Estacionamento - Monitoramento em Tempo Real</h2>
+                        <div class="grid-controls">
+                            <button class="control-btn secondary" onclick="zoomIn()">
+                                <i class="fas fa-search-plus"></i> Zoom
+                            </button>
+                            <button class="control-btn secondary" onclick="zoomOut()">
+                                <i class="fas fa-search-minus"></i> Zoom
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="search-area-map">
+                        <input type="text" id="spotSearch" class="search-input-map" placeholder="Buscar por número de vaga (B2, C5, etc)">
+                        <button class="search-btn-map" onclick="searchSpot()">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                    </div>
+
+                    <!-- Container para o mapa com as vagas sobrepostas -->
+                    <div class="map-with-spots">
+                        <img src="mapa.png" alt="Mapa do Estacionamento" class="map-image">
+                        <div class="parking-spots-overlay">
+                            <div class="parking-spots-container" id="parkingSpotsContainer">
+                                <!-- Vagas serão posicionadas aqui via JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="spot-info-map" id="spotInfo"></div>
+                </div>
+            </div>
+
+            <div class="footer-map">
+                <p>© 2024 Space Alert System | Monitoramento de Estacionamento em Tempo Real</p>
+            </div>
+        </div>
+
+        <!-- Reservation Modal -->
+        <div id="reservationModal" class="modal">
+            <div class="modal-content">
+                <span class="close-button" onclick="closeReservationModal()">&times;</span>
+                <h2>Reserve Parking Space</h2>
+                <div id="modalSpotDetails" class="modal-spot-details">
+                    <!-- Spot details will be populated here by JavaScript -->
+                </div>
+                <div class="modal-form">
+                    <div class="form-group">
+                        <label class="form-label" for="fullName">Full Name *</label>
+                        <input type="text" id="fullName" class="form-input" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email *</label>
+                        <input type="email" id="email" class="form-input" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="vehiclePlate">Vehicle Plate *</label>
+                        <input type="text" id="vehiclePlate" class="form-input" placeholder="Enter vehicle plate number" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="reservationTime">Reservation Duration</label>
+                        <select id="reservationTime" class="form-input">
+                            <option value="30">30 minutes</option>
+                            <option value="60" selected>1 hour</option>
+                            <option value="120">2 hours</option>
+                            <option value="180">3 hours</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="control-btn" onclick="confirmReservation()">Confirm Reservation</button>
+                    <button class="control-btn secondary" onclick="closeReservationModal()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Plans Section (with Carousel) --> 
+<section class="plans-section animate-on-scroll" id="planos">
+    <div class="section-title">
+        <h2>Nossos Planos</h2>
+        <p style="font-size: 1.2rem; color: var(--gray-color); margin-top: 10px;">
+            Escolha a inteligência que se encaixa no seu dia a dia. <br> 
+            Entregamos a melhor experiência para estacionar!
+        </p>
+    </div>
+    
+    <div class="plans-carousel-container">
+        <div class="plans-carousel-wrapper" id="plansCarouselWrapper">
+            
+            <!-- Basic Plan -->
+            <div class="plans-carousel-item">
+                <div class="plan-card animate-on-scroll">
+                    <div class="plan-header">
+                        <h3 class="plan-title">Visitantes</h3>
+                        <div class="plan-price">R$ 4<span>,00</span></div>
+                        <p class="plan-period">por hora</p>
+                    </div>
+                    <div class="plan-body">
+                        <ul class="plan-features">
+                            <li><i class="fas fa-check-circle"></i> 20 horas de estacionamento</li>
+                            <li><i class="fas fa-check-circle"></i> Reserva com 1h de antecedência</li>
+                            <li><i class="fas fa-check-circle"></i> Acesso ao aplicativo</li>
+                            <li><i class="fas fa-times-circle"></i> Vagas prioritárias</li>
+                            <li><i class="fas fa-times-circle"></i> Reservas ilimitadas</li>
+                        </ul>
+                    </div>
+                    <div class="plan-footer">
+                        <a href="pagamento.html?plano=visitantes&valor=4.00" 
+                           class="btn select-plan" 
+                           data-plano="visitantes" 
+                           data-valor="4.00">
+                           Escolher Plano
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Premium Plan (Most Popular) -->
+            <div class="plans-carousel-item">
+                <div class="plan-card popular animate-on-scroll">
+                    <div class="plan-header">
+                        <h3 class="plan-title">Plano Premium</h3>
+                        <div class="plan-price">R$ 100<span>,00</span></div>
+                        <p class="plan-period">por mês</p>
+                    </div>
+                    <div class="plan-body">
+                        <ul class="plan-features">
+                            <li><i class="fas fa-check-circle"></i> 40 horas de estacionamento</li>
+                            <li><i class="fas fa-check-circle"></i> Reserva com 30min de antecedência</li>
+                            <li><i class="fas fa-check-circle"></i> Acesso ao aplicativo</li>
+                            <li><i class="fas fa-check-circle"></i> Vagas prioritárias</li>
+                            <li><i class="fas fa-times-circle"></i> Reservas ilimitadas</li>
+                        </ul>
+                    </div>
+                    <div class="plan-footer">
+                        <a href="pagamento.html?plano=premium&valor=100.00" 
+                           class="btn select-plan" 
+                           data-plano="premium" 
+                           data-valor="100.00">
+                           Escolher Plano
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="plans-carousel-nav">
+            <button id="prevPlanBtn"><i class="fas fa-chevron-left"></i></button>
+            <button id="nextPlanBtn"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div class="plans-carousel-dots" id="plansCarouselDots"></div>
+    </div>
+</section>
+    <!-- Contact Section -->
+    <section class="contact-section animate-on-scroll" id="contato">
+        <div class="section-title">
+            <h2>Entre em Contato</h2>
+        </div>
+        
+        <div class="contact-content">
+            <div class="contact-info">
+                <h3>Informações de Contato</h3>
+                <ul>
+                    <li>
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Av. Paulista, 1000 - São Paulo, SP</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-phone"></i>
+                        <span>(11) 9999-9999</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-envelope"></i>
+                        <span>contato@smartpark.com.br</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-clock"></i>
+                        <span>Segunda a Sexta: 8h às 18h</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="contact-form">
+                <h3>Envie uma Mensagem</h3>
+                <form>
+                    <div class="form-group">
+                        <label for="name">Nome</label>
+                        <input type="text" id="name" placeholder="Seu nome completo">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" placeholder="Seu melhor e-mail">
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Mensagem</label>
+                        <textarea id="message" placeholder="Digite sua mensagem"></textarea>
+                    </div>
+                    <button type="submit">Enviar Mensagem</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>SmartPark</h3>
+                <p>Oferecendo soluções inteligentes de estacionamento para facilitar seu dia a dia.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Links Rápidos</h3>
+                <ul>
+                    <li><a href="#home"><i class="fas fa-chevron-right"></i> Início</a></li>
+                    <li><a href="#mapa"><i class="fas fa-chevron-right"></i> Mapa</a></li>
+                    <li><a href="#planos"><i class="fas fa-chevron-right"></i> Planos</a></li>
+                    <li><a href="#contato"><i class="fas fa-chevron-right"></i> Contato</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Suporte</h3>
+                <ul>
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> FAQ</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> Política de Privacidade</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> Termos de Uso</a></li>
+                    <li><a href="#"><i class="fas fa-chevron-right"></i> Trabalhe Conosco</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2023 SmartPark - Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <!-- Chatbot Container -->
+    <div class="chatbot-container" id="chatbot-container" role="region" aria-label="Chatbot de atendimento estacionamento">
+        <header class="chat-header">
+            <div class="chat-icon" aria-hidden="true" title="Assistente Virtual">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                </svg>
+            </div>
+            <div>
+                <div class="chat-title">Assistente Estacionamento</div>
+                <div class="chat-status">Online • Reservas e vagas em tempo real</div>
+            </div>
+        </header>
+
+        <main class="messages-container" id="messages" aria-live="polite" aria-relevant="additions" tabindex="0">
+            <!-- Mensagem de boas-vindas -->
+            <div class="message bot">
+                <div class="icon-wrapper">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                    </svg>
+                </div>
+                <div class="message-text">
+                    Olá! Sou o assistente virtual do WestPark. Como posso ajudar você hoje?
+                    <div class="message-time">Agora</div>
+                </div>
+            </div>
+        </main>
+
+        <nav class="predefined-questions" aria-label="Perguntas frequentes">
+            <button class="predefined-question" type="button" data-question="Quais vagas estão disponíveis agora?">Vagas disponíveis</button>
+            <button class="predefined-question" type="button" data-question="Como faço para reservar uma vaga?">Reservar vaga</button>
+            <button class="predefined-question" type="button" data-question="Quais são os planos de preços?">Planos e preços</button>
+        </nav>
+
+        <form class="input-area" id="chat-form" aria-label="Enviar mensagem">
+            <input
+                type="text"
+                id="chat-input"
+                class="message-input"
+                placeholder="Digite sua mensagem..."
+                autocomplete="off"
+                aria-label="Digite sua mensagem"
+                required
+                aria-required="true"
+                spellcheck="false"
+            />
+            <button type="submit" class="send-button" aria-label="Enviar mensagem" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </form>
+    </div>
+
+    <!-- Botão de alternar o Chatbot -->
+    <div id="chatbot-toggle-button" class="chatbot-toggle-button">
+        <i class="fas fa-comments"></i>
+    </div>
+
+  <script>
+/*
+  Script completo (substitua o antigo por este).
+  - Aplica patch de emergência para userId
+  - Gerencia mapa, reservas, LEDs, notificaçoes
+  - Corrige comportamento do botão do chatbot (toggle)
+*/
+
+/* Evita execução duplicada se o script for inserido mais de uma vez */
+if (!window.__assistantFixesApplied) {
+    window.__assistantFixesApplied = true;
+
+    // PATCH DE EMERGÊNCIA - Força userId correto
+    function emergencyUserIdPatch() {
+        const currentUserId = localStorage.getItem("userId");
+        
+        // Se o userId for muito grande, substitui por 1 (para teste)
+        if (currentUserId && currentUserId.length > 6) {
+            console.warn("⚠️  Aplicando patch de emergência para userId");
+            localStorage.setItem('userId', '1');
+            localStorage.setItem('userName', 'Usuário Teste');
+            localStorage.setItem('userEmail', 'teste@email.com');
+            localStorage.setItem('isLoggedIn', 'true');
+            console.log("✅ Patch aplicado - userId agora é: 1");
+        }
+    }
+
+    // Executa o patch imediatamente
+    emergencyUserIdPatch();
+
+    // --- Variáveis Globais ---
+    let zoomLevel = 1;
+    const parkingData = [];
+    let selectedSpotElement = null;
+    let currentSpotToReserve = null;
+    let lastFoundAvailableSpot = null;
+
+    // Posições das vagas no mapa (coordenadas X e Y em porcentagem)
+    const letterX = { A: 8, B: 19, C: 30, D: 41, E: 51 };
+    const numberY = { 1: 13, 2: 32, 3: 50, 4: 70, 5: 88 };
+    const spotPositions = {};
+    for (let n = 1; n <= 5; n++) {
+        for (const L of ['A', 'B', 'C', 'D', 'E']) {
+            spotPositions[`${n}${L}`] = { x: letterX[L], y: numberY[n] };
+        }
+    }
+
+    // --- Funções Auxiliares ---
+    function $id(id) { return document.getElementById(id); }
+    function selectAll(sel) { return Array.from(document.querySelectorAll(sel)); }
+
+    // Função para corrigir IDs de usuário no localStorage
+    function corrigirUserId() {
+        const usuarioId = localStorage.getItem("userId");
+        console.log("UserId atual no localStorage:", usuarioId);
+        
+        // Se o userId for muito grande (timestamp), limpa e pede novo login
+        if (usuarioId && usuarioId.length > 6) {
+            console.log("❌ userId inválido detectado (muito grande):", usuarioId);
+            localStorage.removeItem('userId');
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userName');
+            localStorage.removeItem('userEmail');
+            
+            showNotification('Sessão inválida. Faça login novamente.', 'warning');
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 2000);
+            return null;
+        }
+        
+        return usuarioId;
+    }
+
+    // Função para obter userId numérico CORRIGIDA
+    function getUserIdNumerico() {
+        const usuarioId = corrigirUserId();
+        if (!usuarioId) return null;
+        
+        const usuarioIdNumerico = parseInt(usuarioId);
+        return isNaN(usuarioIdNumerico) ? null : usuarioIdNumerico;
+    }
+
+    // Funções para controle dos LEDs
+    window.ledControl = {
+        // Acender LED verde (vaga livre)
+        async turnOnGreen() {
+            try {
+                await fetch('http://localhost:8080/arduino/led/on', { method: 'GET' });
+                console.log("🟢 LED verde aceso");
+            } catch (error) {
+                console.error("Erro ao acender LED verde:", error);
+            }
+        },
+
+        // Acender LED amarelo (vaga reservada)
+        async turnOnYellow() {
+            try {
+                await fetch('http://localhost:8080/arduino/led/yellow', { method: 'GET' });
+                console.log("🟡 LED amarelo aceso");
+            } catch (error) {
+                console.error("Erro ao acender LED amarelo:", error);
+            }
+        },
+
+        // Apagar todos os LEDs (vaga cancelada/liberada)
+        async turnOff() {
+            try {
+                await fetch('http://localhost:8080/arduino/led/off', { method: 'GET' });
+                console.log("⚫ Todos os LEDs apagados");
+            } catch (error) {
+                console.error("Erro ao apagar LEDs:", error);
+            }
+        }
+    };
+
+    // --- Sistema de Notificações ---
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.textContent = message;
+        notification.style.cssText = `
+            position: fixed; 
+            top: 20px; 
+            right: 20px; 
+            padding: 12px 20px; 
+            border-radius: 8px; 
+            color: white; 
+            font-weight: 500; 
+            z-index: 1000; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15); 
+            animation: slideIn 0.3s ease;
+        `;
+        
+        const colors = {
+            success: '#16a34a',
+            warning: '#eab308',
+            danger: '#dc2626',
+            info: '#3b82f6'
+        };
+        notification.style.background = colors[type] || colors.info;
+        
+        document.body.appendChild(notification);
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+    }
+
+    // --- Funções do Mapa ---
+    function initializeParkingSpots() {
+        const container = $id('parkingSpotsContainer');
+        if (!container) return;
+        
+        container.innerHTML = '';
+        parkingData.length = 0;
+
+        for (const [spotNumber, position] of Object.entries(spotPositions)) {
+            const spot = document.createElement('div');
+            
+            let spotType = 'free';
+            if (spotNumber.startsWith('1')) {
+                spotType = 'priority';
+            }
+
+            const activeReservation = checkActiveReservation(spotNumber);
+            if (activeReservation) {
+                spotType = 'reserved';
+            }
+
+            spot.className = `parking-spot ${spotType}`;
+            spot.dataset.spot = spotNumber;
+            spot.dataset.type = spotType;
+            spot.style.left = `${position.x}%`;
+            spot.style.top = `${position.y}%`;
+            spot.addEventListener('click', () => showSpotInfo(spot));
+            spot.addEventListener('mouseenter', (event) => showHoverInfo(event, spot));
+            spot.addEventListener('mouseleave', hideHoverInfo);
+
+            container.appendChild(spot);
+            parkingData.push({
+                number: spotNumber,
+                type: spotType,
+                x: position.x,
+                y: position.y,
+                element: spot
+            });
+        }
+        
+        updateStatusBar();
+        updateFreeSpacesCount();
+        updateCancelButtonState();
+    }
+
+    function checkActiveReservation(spotNumber) {
+        try {
+            const reservations = JSON.parse(localStorage.getItem('activeReservations') || '{}');
+            const reservation = reservations[spotNumber];
+            if (reservation && reservation.expiryTime > Date.now()) {
+                return reservation;
+            } else if (reservation) {
+                delete reservations[spotNumber];
+                localStorage.setItem('activeReservations', JSON.stringify(reservations));
+            }
+            return null;
+        } catch (error) {
+            console.error('Erro ao verificar reserva ativa:', error);
+            return null;
+        }
+    }
+
+    function saveReservationLocal(spotNumber, durationMinutes, placaVeiculo) {
+        const reservations = JSON.parse(localStorage.getItem('activeReservations') || '{}');
+        const expiryTime = Date.now() + (durationMinutes * 60 * 1000);
+        reservations[spotNumber] = {
+            spotNumber: spotNumber,
+            expiryTime: expiryTime,
+            reservedAt: new Date().toISOString(),
+            duration: durationMinutes,
+            placaVeiculo: placaVeiculo,
+            userName: localStorage.getItem('userName') || 'Usuário',
+            userEmail: localStorage.getItem('userEmail') || 'N/A'
+        };
+        localStorage.setItem('activeReservations', JSON.stringify(reservations));
+        console.log('Reserva salva no localStorage:', reservations[spotNumber]);
+    }
+
+    function parseSpotId(id) {
+        const letter = id.slice(-1);
+        const number = id.slice(0, -1);
+        return { number, letter };
+    }
+
+    function getSpotColor(type) {
+        switch (type) {
+            case 'free': return 'var(--success)';
+            case 'occupied': return 'var(--danger)';
+            case 'reserved': return 'var(--reserved)';
+            case 'priority': return 'var(--priority)';
+            default: return 'var(--gray)';
+        }
+    }
+
+    function showSpotInfo(spot) {
+        if (selectedSpotElement) {
+            selectedSpotElement.classList.remove('selected');
+        }
+        selectedSpotElement = spot;
+        spot.classList.add('selected');
+        
+        const spotNumber = spot.dataset.spot || 'N/A';
+        const spotType = spot.dataset.type || 'N/A';
+        const selectionInfoDiv = $id('selectionInfo');
+        
+        const { number, letter } = parseSpotId(spotNumber);
+        let statusText = spotType.charAt(0).toUpperCase() + spotType.slice(1);
+        
+        if (spotType === 'priority') {
+            statusText = 'Vaga Prioritária';
+        } else if (spotType === 'free') {
+            statusText = 'Disponível';
+        } else if (spotType === 'occupied') {
+            statusText = 'Ocupada';
+        } else if (spotType === 'reserved') {
+            statusText = 'Reservada';
+        }
+        
+        if (selectionInfoDiv) {
+            selectionInfoDiv.innerHTML = `
+                <h4>Vaga: ${spotNumber}</h4>
+                <p>Status: <span style="font-weight: bold; color: ${getSpotColor(spotType)};">${statusText}</span></p>
+                <p>Localização: Fileira ${letter}, Vaga ${number}</p>
+                <p>Atualizado: ${new Date().toLocaleTimeString()}</p>
+            `;
+        }
+        
+        updateCancelButtonState();
+    }
+
+    function showHoverInfo(event, spot) {
+        const spotInfoDiv = $id('spotInfo');
+        if (!spotInfoDiv) return;
+        
+        const spotNumber = spot.dataset.spot || 'N/A';
+        const spotType = spot.dataset.type || 'N/A';
+        let statusText = spotType.charAt(0).toUpperCase() + spotType.slice(1);
+        
+        if (spotType === 'priority') {
+            statusText = 'Vaga Prioritária';
+        } else if (spotType === 'free') {
+            statusText = 'Disponível';
+        } else if (spotType === 'occupied') {
+            statusText = 'Ocupada';
+        } else if (spotType === 'reserved') {
+            statusText = 'Reservada';
+        }
+        
+        spotInfoDiv.innerHTML = `
+            <h4>Vaga: ${spotNumber}</h4>
+            <p>Status: <span style="font-weight: bold; color: ${getSpotColor(spotType)};">
+                <span class="status-indicator" style="background-color: ${getSpotColor(spotType)};"></span>
+                ${statusText}
+            </span></p>
+        `;
+        
+        const rect = spot.getBoundingClientRect();
+        const mapContainer = document.querySelector('.map-with-spots');
+        const mapContainerRect = mapContainer ? mapContainer.getBoundingClientRect() : { left: 0, top: 0 };
+        
+        spotInfoDiv.style.left = `${rect.left - mapContainerRect.left + rect.width / 2}px`;
+        spotInfoDiv.style.top = `${rect.top - mapContainerRect.top - spotInfoDiv.offsetHeight - 10}px`;
+        spotInfoDiv.style.transform = 'translateX(-50%)';
+        
+        if (parseFloat(spotInfoDiv.style.left) < 0) spotInfoDiv.style.left = '0px';
+        if (parseFloat(spotInfoDiv.style.top) < 0) {
+            spotInfoDiv.style.top = `${rect.bottom - mapContainerRect.top + 10}px`;
+        }
+        
+        spotInfoDiv.style.display = 'block';
+    }
+
+    function hideHoverInfo() {
+        const spotInfoDiv = $id('spotInfo');
+        if (spotInfoDiv) spotInfoDiv.style.display = 'none';
+    }
+
+    function updateStatusBar() {
+        const totalSpots = parkingData.length;
+        const prioritySpots = parkingData.filter(spot => spot.number.startsWith('1')).length;
+        const availableSpots = parkingData.filter(spot => spot.type === 'free').length;
+        const reservedSpots = parkingData.filter(spot => spot.type === 'reserved').length;
+        const occupiedSpots = parkingData.filter(spot => spot.type === 'occupied').length;
+        
+        const el1 = document.querySelector('.status-bar .status-item:nth-child(1) .status-value');
+        const el2 = document.querySelector('.status-bar .status-item:nth-child(2) .status-value');
+        const el3 = document.querySelector('.status-bar .status-item:nth-child(3) .status-value');
+        const el4 = document.querySelector('.status-bar .status-item:nth-child(4) .status-value');
+        
+        if (el1) el1.textContent = totalSpots;
+        if (el2) el2.textContent = availableSpots;
+        if (el3) el3.textContent = prioritySpots;
+        if (el4) el4.textContent = occupiedSpots + reservedSpots;
+    }
+
+    function updateFreeSpacesCount() {
+        const availableSpots = parkingData.filter(spot => spot.type === 'free').length;
+        const alertDiv = $id('availabilityAlert');
+        const countSpan = $id('freeSpacesCount');
+        
+        if (!alertDiv || !countSpan) return;
+        
+        countSpan.textContent = availableSpots;
+        
+        if (availableSpots > 0) {
+            alertDiv.className = 'availability-alert-map';
+            alertDiv.style.animation = 'pulse 2s infinite';
+            alertDiv.innerHTML = `<i class="fas fa-bell"></i> ${availableSpots} Vagas Livres Disponíveis!`;
+            
+            if (lastFoundAvailableSpot) {
+                const { number, letter } = parseSpotId(lastFoundAvailableSpot);
+                alertDiv.innerHTML += `<br><small>Vaga encontrada: ${number}${letter}</small>`;
+            }
+        } else {
+            alertDiv.className = 'availability-alert-map warning';
+            alertDiv.style.animation = 'none';
+            alertDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Nenhuma Vaga Livre Disponível!';
+        }
+    }
+
+    // --- Sistema de Reservas ---
+    async function reserveSelectedSpot() {
+        console.log('Função reserveSelectedSpot chamada');
+        
+        if (!selectedSpotElement || !selectedSpotElement.dataset.spot) {
+            showNotification('Por favor, selecione uma vaga primeiro.', 'warning');
+            return;
+        }
+
+        const spotType = selectedSpotElement.dataset.type;
+        const spotNumber = selectedSpotElement.dataset.spot;
+        console.log('Vaga selecionada:', spotNumber, 'Tipo:', spotType);
+
+        if (spotType === 'priority') {
+            showNotification('Vagas prioritárias não podem ser reservadas.', 'warning');
+            return;
+        }
+        if (spotType === 'occupied') {
+            showNotification('Esta vaga está ocupada e não pode ser reservada.', 'danger');
+            return;
+        }
+        if (spotType === 'reserved') {
+            showNotification('Esta vaga já está reservada.', 'warning');
+            return;
+        }
+
+        const usuarioId = getUserIdNumerico();
+        if (!usuarioId) {
+            showNotification("Faça login para reservar uma vaga.", "warning");
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 2000);
+            return;
+        }
+
+        const placaVeiculo = prompt("Digite a placa do veículo:", "ABC-1234");
+        if (!placaVeiculo || placaVeiculo.trim() === '') {
+            showNotification("Placa do veículo é obrigatória.", "warning");
+            return;
+        }
+
+        const duracaoInput = prompt("Duração da reserva em minutos:", "60");
+        const duracaoMinutos = parseInt(duracaoInput);
+        if (!duracaoMinutos || duracaoMinutos <= 0 || isNaN(duracaoMinutos)) {
+            showNotification("Duração inválida. Use um número maior que 0.", "warning");
+            return;
+        }
+
+        const { letter, number } = parseSpotId(spotNumber);
+        console.log('Processando reserva para vaga:', spotNumber);
+        
+        try {
+            const nomeCompleto = localStorage.getItem("userName") || "Usuário";
+            const email = localStorage.getItem("userEmail") || "usuario@email.com";
+
+            const payload = {
+                usuarioId: usuarioId,
+                numeroVaga: spotNumber,
+                fileira: letter,
+                numero: number,
+                nomeCompleto: nomeCompleto,
+                email: email,
+                placaVeiculo: placaVeiculo,
+                duracaoMinutos: duracaoMinutos
+            };
+
+            console.log("=== ENVIANDO RESERVA PARA BACKEND ===");
+            console.log("Payload:", payload);
+
+            const response = await fetch("http://localhost:8080/api/reservas", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(payload)
+            });
+
+            console.log("Status da resposta:", response.status);
+            const data = await response.json();
+            console.log("Resposta do servidor:", data);
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.mensagem || `Erro ${response.status} do servidor`);
+            }
+
+            await window.ledControl.turnOnYellow();
+
+            selectedSpotElement.dataset.type = "reserved";
+            selectedSpotElement.className = "parking-spot reserved";
+
+            const spotData = parkingData.find(spot => spot.number === spotNumber);
+            if (spotData) {
+                spotData.type = 'reserved';
+            }
+
+            saveReservationLocal(spotNumber, duracaoMinutos, placaVeiculo);
+            showNotification(`Vaga ${spotNumber} reservada com sucesso por ${duracaoMinutos} minutos!`, 'success');
+            
+            updateStatusBar();
+            updateFreeSpacesCount();
+            updateCancelButtonState();
+            showSpotInfo(selectedSpotElement);
+            
+            console.log("=== RESERVA CONCLUÍDA NO BANCO ===");
+
+        } catch (error) {
+            console.error('Erro ao processar reserva:', error);
+            if (error.message && error.message.includes('Failed to fetch')) {
+                showNotification('Erro de conexão com o servidor. Verifique se o backend está rodando.', 'danger');
+            } else {
+                showNotification(`Erro ao reservar: ${error.message || error}`, 'danger');
+            }
+            
+            try {
+                saveReservationLocal(spotNumber, duracaoMinutos, placaVeiculo);
+                showNotification('Reserva salva localmente devido a problemas de conexão.', 'warning');
+            } catch (localError) {
+                console.error('Erro ao salvar localmente:', localError);
+            }
+        }
+    }
+
+    // CANCELAMENTO CORRIGIDO - Versão final
+    async function cancelReservation() {
+        console.log('Função cancelReservation chamada');
+        
+        if (!selectedSpotElement || !selectedSpotElement.dataset.spot) {
+            showNotification('Por favor, selecione uma vaga reservada primeiro.', 'warning');
+            return;
+        }
+
+        const spotNumber = selectedSpotElement.dataset.spot;
+        const spotType = selectedSpotElement.dataset.type;
+        console.log('Tentando cancelar reserva da vaga:', spotNumber, 'Tipo:', spotType);
+
+        // Verifica se a vaga está realmente reservada
+        if (spotType !== 'reserved') {
+            showNotification('Esta vaga não está reservada.', 'warning');
+            return;
+        }
+
+        // Verifica se há uma reserva ativa para esta vaga
+        const activeReservation = checkActiveReservation(spotNumber);
+        if (!activeReservation) {
+            showNotification('Não há reserva ativa para esta vaga.', 'warning');
+            return;
+        }
+
+        // Verifica se o usuário está logado
+        const usuarioId = getUserIdNumerico();
+        if (!usuarioId) {
+            showNotification("Faça login para cancelar uma reserva.", "warning");
+            return;
+        }
+
+        // Confirmação
+        const confirmCancel = confirm(
+            `Tem certeza que deseja cancelar a reserva da vaga ${spotNumber}?\n\n` +
+            `Placa do veículo: ${activeReservation.placaVeiculo}\n` +
+            `Duração: ${activeReservation.duration} minutos`
+        );
+        
+        if (!confirmCancel) {
+            return;
+        }
+
+        try {
+            console.log("=== CANCELANDO RESERVA NO BACKEND ===");
+            console.log("Vaga:", spotNumber);
+            console.log("Usuário ID:", usuarioId);
+
+            // Dados corrigidos
+            const requestData = {
+                usuarioId: usuarioId,
+                numeroVaga: spotNumber
+            };
+
+            console.log("Enviando dados:", requestData);
+
+            const response = await fetch("http://localhost:8080/api/reservas/cancelar", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(requestData)
+            });
+
+            console.log("Status da resposta:", response.status);
+            
+            if (response.ok) {
+                const data = await response.json();
+                console.log("Resposta do servidor:", data);
+                
+                if (data.success) {
+                    // Sucesso! Processa o cancelamento
+                    await processSuccessfulCancellation(spotNumber);
+                } else {
+                    throw new Error(data.mensagem || "Erro no cancelamento");
+                }
+            } else {
+                // Tenta obter a mensagem de erro do backend
+                let errorMessage = `Erro ${response.status}`;
+                try {
+                    const errorData = await response.json();
+                    errorMessage = errorData.mensagem || errorData.message || errorData.error || errorMessage;
+                } catch (e) {
+                    // Se não conseguir ler o JSON, usa o status text
+                    errorMessage = `Erro ${response.status} - ${response.statusText}`;
+                }
+                throw new Error(errorMessage);
+            }
+
+        } catch (error) {
+            console.error('Erro ao cancelar reserva:', error);
+            
+            if (error.message && error.message.includes('Failed to fetch')) {
+                showNotification('Erro de conexão com o servidor. Verifique se o backend está rodando.', 'danger');
+                
+                // Tenta cancelar localmente em caso de erro de conexão
+                try {
+                    const localSuccess = cancelReservationLocal(spotNumber);
+                    if (localSuccess) {
+                        updateInterfaceAfterCancellation(spotNumber);
+                        showNotification('Reserva cancelada localmente devido a problemas de conexão.', 'warning');
+                    }
+                } catch (localError) {
+                    console.error('Erro ao cancelar localmente:', localError);
+                }
+            } else {
+                showNotification(`Erro ao cancelar reserva: ${error.message || error}`, 'danger');
+            }
+        }
+    }
+
+    async function processSuccessfulCancellation(spotNumber) {
+        cancelReservationLocal(spotNumber);
+        await window.ledControl.turnOff();
+        updateInterfaceAfterCancellation(spotNumber);
+        showNotification(`Reserva da vaga ${spotNumber} cancelada com sucesso!`, 'success');
+        console.log("=== RESERVA CANCELADA COM SUCESSO NO MYSQL ===");
+    }
+
+    function updateInterfaceAfterCancellation(spotNumber) {
+        if (selectedSpotElement) {
+            selectedSpotElement.dataset.type = "free";
+            selectedSpotElement.className = "parking-spot free";
+        }
+
+        const spotData = parkingData.find(spot => spot.number === spotNumber);
+        if (spotData) {
+            spotData.type = 'free';
+        }
+
+        updateStatusBar();
+        updateFreeSpacesCount();
+        updateCancelButtonState();
+
+        if (selectedSpotElement) {
+            showSpotInfo(selectedSpotElement);
+        }
+    }
+
+    function cancelReservationLocal(spotNumber) {
+        try {
+            const reservations = JSON.parse(localStorage.getItem('activeReservations') || '{}');
+            if (reservations[spotNumber]) {
+                delete reservations[spotNumber];
+                localStorage.setItem('activeReservations', JSON.stringify(reservations));
+                console.log('Reserva removida do localStorage:', spotNumber);
+                return true;
+            }
+            return false;
+        } catch (error) {
+            console.error('Erro ao cancelar reserva local:', error);
+            return false;
+        }
+    }
+
+    function updateCancelButtonState() {
+        const cancelBtn = document.getElementById('cancelReservationBtn');
+        if (!cancelBtn) return;
+
+        if (selectedSpotElement && selectedSpotElement.dataset.type === 'reserved') {
+            cancelBtn.disabled = false;
+            cancelBtn.title = "Cancelar reserva desta vaga";
+            cancelBtn.style.opacity = "1";
+            cancelBtn.style.cursor = "pointer";
+            cancelBtn.style.transform = "none";
+
+            const spotNumber = selectedSpotElement.dataset.spot;
+            const activeReservation = checkActiveReservation(spotNumber);
+            if (!activeReservation) {
+                selectedSpotElement.dataset.type = "free";
+                selectedSpotElement.className = "parking-spot free";
+                const spotData = parkingData.find(spot => spot.number === spotNumber);
+                if (spotData) spotData.type = 'free';
+                cancelBtn.disabled = true;
+                cancelBtn.title = "Selecione uma vaga reservada para cancelar";
+                cancelBtn.style.opacity = "0.6";
+                cancelBtn.style.cursor = "not-allowed";
+            }
+        } else {
+            cancelBtn.disabled = true;
+            cancelBtn.title = "Selecione uma vaga reservada para cancelar";
+            cancelBtn.style.opacity = "0.6";
+            cancelBtn.style.cursor = "not-allowed";
+            cancelBtn.style.transform = "none";
+        }
+    }
+
+    function addCancelButtonStyles() {
+        if (!document.querySelector('#cancel-button-styles')) {
+            const styleElement = document.createElement('style');
+            styleElement.id = 'cancel-button-styles';
+            styleElement.textContent = `
+                .control-btn.cancel:enabled {
+                    background: var(--danger-color) !important;
+                    color: var(--white) !important;
+                    opacity: 1 !important;
+                    cursor: pointer !important;
+                    border: 1px solid var(--danger-color) !important;
+                }
+                .control-btn.cancel:disabled {
+                    background: var(--secondary-color) !important;
+                    color: var(--white) !important;
+                    opacity: 0.6 !important;
+                    cursor: not-allowed !important;
+                    border: 1px solid var(--secondary-color) !important;
+                }
+                .control-btn.cancel:hover:enabled {
+                    background: #c82333 !important;
+                    transform: translateY(-1px) !important;
+                    box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3) !important;
+                }
+                .control-btn.cancel:active:enabled {
+                    transform: translateY(0) !important;
+                }
+            `;
+            document.head.appendChild(styleElement);
+        }
+    }
+
+    // --- Funções de Controle do Mapa ---
+    function refreshMap() {
+        initializeParkingSpots();
+        showNotification('Status do estacionamento atualizado!', 'success');
+        resetSelectionInfo();
+    }
+
+    function findAvailable() {
+        const availableSpots = parkingData.filter(spot => spot.type === 'free');
+        if (availableSpots.length > 0) {
+            const firstAvailable = availableSpots[0];
+            lastFoundAvailableSpot = firstAvailable.number;
+            if (selectedSpotElement) selectedSpotElement.classList.remove('selected');
+            selectedSpotElement = firstAvailable.element;
+            firstAvailable.element.classList.add('selected');
+            firstAvailable.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showSpotInfo(firstAvailable.element);
+            updateFreeSpacesCount();
+            const { number, letter } = parseSpotId(firstAvailable.number);
+            window.ledControl.turnOnGreen();
+            showNotification(`Vaga disponível encontrada: ${number}${letter} na Fileira ${letter}, Vaga ${number}`, 'success');
+        } else {
+            lastFoundAvailableSpot = null;
+            updateFreeSpacesCount();
+            showNotification('Nenhuma vaga disponível encontrada. Todas as vagas estão ocupadas ou reservadas.', 'danger');
+        }
+    }
+
+    function showStats() {
+        const totalSpots = parkingData.length;
+        const availableSpots = parkingData.filter(spot => spot.type === 'free').length;
+        const prioritySpots = parkingData.filter(spot => spot.number.startsWith('1')).length;
+        const reservedSpots = parkingData.filter(spot => spot.type === 'reserved').length;
+        const occupiedSpots = parkingData.filter(spot => spot.type === 'occupied').length;
+        
+        const statsMessage = `
+Total de Vagas: ${totalSpots}
+Disponíveis: ${availableSpots} (${((availableSpots / totalSpots) * 100).toFixed(1)}%)
+Prioritárias: ${prioritySpots}
+Reservadas: ${reservedSpots} (${((reservedSpots / totalSpots) * 100).toFixed(1)}%)
+Ocupadas: ${occupiedSpots} (${((occupiedSpots / totalSpots) * 100).toFixed(1)}%)
+        `;
+        
+        alert('Estatísticas do Estacionamento:\n\n' + statsMessage);
+    }
+
+    function searchSpot() {
+        const searchTerm = ($id('spotSearch') || {}).value.trim().toUpperCase();
+        if (!searchTerm) {
+            showNotification('Por favor, digite um número de vaga para buscar.', 'warning');
+            return;
+        }
+        
+        const foundSpot = parkingData.find(spot => spot.number === searchTerm);
+        if (foundSpot) {
+            if (selectedSpotElement) selectedSpotElement.classList.remove('selected');
+            selectedSpotElement = foundSpot.element;
+            foundSpot.element.classList.add('selected');
+            foundSpot.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showSpotInfo(foundSpot.element);
+            showNotification(`Vaga ${searchTerm} encontrada!`, 'success');
+        } else {
+            showNotification(`Vaga ${searchTerm} não encontrada.`, 'danger');
+        }
+    }
+
+    function resetSelectionInfo() {
+        const selectionInfoDiv = $id('selectionInfo');
+        if (selectionInfoDiv) {
+            selectionInfoDiv.innerHTML = `
+                <h4>Nenhuma vaga selecionada</h4>
+                <p>Clique em uma vaga para ver detalhes</p>
+            `;
+        }
+        if (selectedSpotElement) {
+            selectedSpotElement.classList.remove('selected');
+            selectedSpotElement = null;
+        }
+        updateCancelButtonState();
+    }
+
+    function zoomIn() {
+        const mapContainer = document.querySelector('.map-with-spots');
+        if (!mapContainer) return;
+        mapContainer.style.transformOrigin = 'center center';
+        zoomLevel = Math.min(zoomLevel + 0.1, 1.5);
+        mapContainer.style.transform = `scale(${zoomLevel})`;
+        showNotification('Zoom aumentado', 'info');
+    }
+
+    function zoomOut() {
+        const mapContainer = document.querySelector('.map-with-spots');
+        if (!mapContainer) return;
+        mapContainer.style.transformOrigin = 'center center';
+        zoomLevel = Math.max(zoomLevel - 0.1, 0.8);
+        mapContainer.style.transform = `scale(${zoomLevel})`;
+        showNotification('Zoom diminuído', 'info');
+    }
+
+    // --- Funções de Login/Perfil ---
+    const userBtn = $id('userBtn');
+    const userProfilePanel = $id('userProfilePanel');
+    const closeProfile = $id('closeProfile');
+    const loginBtn = $id('loginBtn');
+    const signupBtn = $id('signupBtn');
+    const logoutPanelBtn = $id('logoutPanelBtn');
+
+    // --- Funções de Login Corrigidas ---
+    function handleLogin(response) {
+        if (response.status === 'success') {
+            // CORREÇÃO: Usa o userId retornado pelo backend (número pequeno)
+            localStorage.setItem('isLoggedIn', 'true');
+            localStorage.setItem('userId', response.userId.toString());
+            localStorage.setItem('userName', response.nome);
+            
+            showNotification('Login realizado com sucesso!', 'success');
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1000);
+        } else {
+            showNotification(response.error || 'Erro no login', 'danger');
+        }
+    }
+
+    function checkLoginStatus() {
+        const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+        const userName = localStorage.getItem('userName');
+        
+        if (isLoggedIn && userName) {
+            if (loginBtn) loginBtn.style.display = 'none';
+            if (signupBtn) signupBtn.style.display = 'none';
+            if (userBtn) userBtn.style.display = 'flex';
+            
+            if ($id('panelUserName')) $id('panelUserName').textContent = userName;
+            if ($id('panelUserEmail')) $id('panelUserEmail').textContent = localStorage.getItem('userEmail') || 'N/A';
+            if ($id('panelUserPhone')) $id('panelUserPhone').textContent = localStorage.getItem('userPhone') || 'N/A';
+            if ($id('panelUserCPF')) $id('panelUserCPF').textContent = localStorage.getItem('userCPF') ? `CPF: ${localStorage.getItem('userCPF')}` : 'CPF: N/A';
+            if ($id('panelUserVehicle')) $id('panelUserVehicle').textContent = localStorage.getItem('userVehicle') ? `Veículo: ${localStorage.getItem('userVehicle')}` : 'Veículo: N/A';
+            if ($id('panelSubscriptionPlan')) $id('panelSubscriptionPlan').textContent = localStorage.getItem('subscriptionPlan') || 'Nenhum';
+            if ($id('panelSubscriptionValidUntil')) $id('panelSubscriptionValidUntil').textContent = localStorage.getItem('subscriptionValidUntil') ? `Válido até: ${localStorage.getItem('subscriptionValidUntil')}` : 'N/A';
+            if ($id('panelAvailableSpots')) $id('panelAvailableSpots').textContent = localStorage.getItem('availableSpots') ? `Vagas disponíveis: ${localStorage.getItem('availableSpots')}` : 'N/A';
+            if ($id('panelLastReservationSpot')) $id('panelLastReservationSpot').textContent = localStorage.getItem('lastReservationSpot') ? `Vaga: ${localStorage.getItem('lastReservationSpot')}` : 'N/A';
+            if ($id('panelLastReservationDate')) $id('panelLastReservationDate').textContent = localStorage.getItem('lastReservationDate') ? `Data: ${localStorage.getItem('lastReservationDate')}` : 'N/A';
+            if ($id('panelLastReservationTime')) $id('panelLastReservationTime').textContent = localStorage.getItem('lastReservationTime') ? `Horário: ${localStorage.getItem('lastReservationTime')}` : 'N/A';
+        } else {
+            if (loginBtn) loginBtn.style.display = 'flex';
+            if (signupBtn) signupBtn.style.display = 'flex';
+            if (userBtn) userBtn.style.display = 'none';
+            if (userProfilePanel) userProfilePanel.style.display = 'none';
+        }
+    }
+
+    function simulateLogout() {
+        localStorage.clear();
+        checkLoginStatus();
+        showNotification('Você foi desconectado.', 'info');
+        setTimeout(() => {
+            window.location.reload();
+        }, 1000);
+    }
+
+    // Função para simular login (para teste)
+    window.simulateLogin = function(userData) {
+        // CORREÇÃO: Usa ID numérico pequeno
+        localStorage.setItem('isLoggedIn', 'true');
+        localStorage.setItem('userId', '1'); // ID pequeno para teste
+        localStorage.setItem('userName', userData.name || 'Usuário Teste');
+        localStorage.setItem('userEmail', userData.email || 'usuario@teste.com');
+        checkLoginStatus();
+        showNotification('Login realizado com sucesso!', 'success');
+    };
+
+    if (userBtn) userBtn.addEventListener('click', function() {
+        if (userProfilePanel) {
+            userProfilePanel.style.display = userProfilePanel.style.display === 'block' ? 'none' : 'block';
+            userBtn.classList.toggle('active', userProfilePanel.style.display === 'block');
+        }
+    });
+
+    if (closeProfile) closeProfile.addEventListener('click', function() {
+        if (userProfilePanel) userProfilePanel.style.display = 'none';
+        if (userBtn) userBtn.classList.remove('active');
+    });
+
+    if (logoutPanelBtn) logoutPanelBtn.addEventListener('click', function() {
+        simulateLogout();
+    });
+
+    document.addEventListener('click', function(event) {
+        const isClickInsidePanel = userProfilePanel && userProfilePanel.contains(event.target);
+        const isClickOnUserBtn = userBtn && userBtn.contains(event.target);
+        const isClickOnContactBtn = event.target.closest('.contact-btn');
+        
+        if (userProfilePanel && !isClickInsidePanel && !isClickOnUserBtn && !isClickOnContactBtn && userProfilePanel.style.display === 'block') {
+            userProfilePanel.style.display = 'none';
+            if (userBtn) userBtn.classList.remove('active');
+        }
+    });
+
+    // --- Funções de Navegação e Animação ---
+    window.addEventListener('scroll', function() {
+        const header = document.querySelector('.header');
+        if (header) {
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        }
+    });
+
+    selectAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            if (targetId === '#') return;
+            const targetElement = document.querySelector(targetId);
+            if (targetElement) {
+                window.scrollTo({
+                    top: targetElement.offsetTop - 80,
+                    behavior: 'smooth'
+                });
+            }
+        });
+    });
+
+    const sectionsToObserve = selectAll('section[id]');
+    const navLinks = selectAll('.nav-link');
+
+    const highlightNavLink = (entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const currentSectionId = entry.target.id;
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') && link.getAttribute('href').includes(currentSectionId)) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+        });
+    };
+
+    const sectionObserver = new IntersectionObserver(highlightNavLink, {
+        root: null,
+        rootMargin: '-50% 0px -50% 0px',
+        threshold: 0
+    });
+
+    sectionsToObserve.forEach(section => {
+        sectionObserver.observe(section);
+    });
+
+    window.addEventListener('scroll', () => {
+        if (window.scrollY === 0) {
+            navLinks.forEach(link => link.classList.remove('active'));
+            const homeLink = document.querySelector('.nav-link[href="#home"]');
+            if (homeLink) homeLink.classList.add('active');
+        }
+    });
+
+    // --- Carrossel de Planos ---
+    let currentPlanIndex = 0;
+    const plansCarouselWrapper = $id('plansCarouselWrapper');
+    const plansCarouselItems = plansCarouselWrapper ? selectAll('.plans-carousel-item') : [];
+    const totalPlans = plansCarouselItems.length;
+    const prevPlanBtn = $id('prevPlanBtn');
+    const nextPlanBtn = $id('nextPlanBtn');
+    const plansCarouselDots = $id('plansCarouselDots');
+    let autoSlideInterval;
+
+    function updateCarousel() {
+        if (!plansCarouselWrapper) return;
+        const offset = -currentPlanIndex * 100;
+        plansCarouselWrapper.style.transform = `translateX(${offset}%)`;
+        updateDots();
+    }
+
+    function nextPlan() {
+        currentPlanIndex = (currentPlanIndex + 1) % totalPlans;
+        updateCarousel();
+    }
+
+    function prevPlan() {
+        currentPlanIndex = (currentPlanIndex - 1 + totalPlans) % totalPlans;
+        updateCarousel();
+    }
+
+    function goToPlan(index) {
+        currentPlanIndex = index;
+        updateCarousel();
+        resetAutoSlide();
+    }
+
+    function createDots() {
+        if (!plansCarouselDots) return;
+        plansCarouselDots.innerHTML = '';
+        for (let i = 0; i < totalPlans; i++) {
+            const dot = document.createElement('span');
+            dot.classList.add('plans-carousel-dot');
+            dot.addEventListener('click', () => goToPlan(i));
+            plansCarouselDots.appendChild(dot);
+        }
+        updateDots();
+    }
+
+    function updateDots() {
+        const dots = selectAll('.plans-carousel-dot');
+        dots.forEach((dot, index) => {
+            if (index === currentPlanIndex) {
+                dot.classList.add('active');
+            } else {
+                dot.classList.remove('active');
+            }
+        });
+    }
+
+    function startAutoSlide() {
+        clearInterval(autoSlideInterval);
+        autoSlideInterval = setInterval(nextPlan, 5000);
+    }
+
+    function resetAutoSlide() {
+        clearInterval(autoSlideInterval);
+        startAutoSlide();
+    }
+
+    if (prevPlanBtn) prevPlanBtn.addEventListener('click', prevPlan);
+    if (nextPlanBtn) nextPlanBtn.addEventListener('click', nextPlan);
+
+    // --- Funções de Inicialização ---
+    function initApp() {
+        console.log("=== INICIANDO APLICAÇÃO ===");
+        
+        // CORREÇÃO: Verifica e corrige userId
+        const userIdCorrigido = getUserIdNumerico();
+        console.log("UserId após correção:", userIdCorrigido);
+        
+        addCancelButtonStyles();
+        initializeParkingSpots();
+        checkLoginStatus();
+        
+        if (plansCarouselWrapper && plansCarouselItems.length > 0) {
+            updateCarousel();
+            createDots();
+            startAutoSlide();
+        }
+        
+        updateCancelButtonState();
+        
+        const homeLink = document.querySelector('.nav-link[href="#home"]');
+        if (homeLink) homeLink.classList.add('active');
+        
+        console.log('=== SISTEMA INICIALIZADO ===');
+        console.log('UserId válido:', userIdCorrigido);
+        console.log('Usuário logado:', localStorage.getItem('isLoggedIn') === 'true');
+        console.log('Vagas no mapa:', parkingData.length);
+    }
+
+    // --- Event Listeners Globais ---
+    document.addEventListener('DOMContentLoaded', initApp);
+
+    // Função para abrir a página de contato em uma nova aba
+    window.openContactPage = function() {
+        window.open('contato.html', '_blank');
+    };
+
+    // Expor funções do mapa para o escopo global
+    window.refreshMap = refreshMap;
+    window.findAvailable = findAvailable;
+    window.reserveSelectedSpot = reserveSelectedSpot;
+    window.cancelReservation = cancelReservation;
+    window.showStats = showStats;
+    window.searchSpot = searchSpot;
+    window.zoomIn = zoomIn;
+    window.zoomOut = zoomOut;
+
+    // Função para debug das reservas do usuário
+    window.debugMinhasReservas = async function() {
+        const usuarioId = getUserIdNumerico();
+        if (!usuarioId) {
+            alert("Faça login primeiro");
+            return;
+        }
+
+        try {
+            const response = await fetch(`http://localhost:8080/api/reservas/usuario/${usuarioId}`);
+            const data = await response.json();
+            
+            console.log("=== MINHAS RESERVAS ===", data);
+            
+            if (data.success) {
+                let mensagem = `Reservas do usuário ${usuarioId}:\n\n`;
+                data.reservas.forEach(reserva => {
+                    mensagem += `Vaga: ${reserva.numeroVaga}\n`;
+                    mensagem += `ID Reserva: ${reserva.id}\n`;
+                    mensagem += `Ativa: ${reserva.ativa ? 'SIM' : 'NÃO'}\n`;
+                    mensagem += `Expira: ${new Date(reserva.dataExpiracao).toLocaleString()}\n`;
+                    mensagem += '---\n';
+                });
+                alert(mensagem);
+            } else {
+                alert("Erro: " + data.message);
+            }
+        } catch (error) {
+            console.error("Erro no debug:", error);
+            alert("Erro: " + error.message);
+        }
+    };
+
+    // Função para testar o cancelamento manualmente
+    window.testarCancelamento = async function() {
+        const usuarioId = getUserIdNumerico();
+        if (!usuarioId) {
+            alert("Faça login primeiro");
+            return;
+        }
+
+        const spotNumber = prompt("Digite o número da vaga para testar cancelamento (ex: 1A, 2B):");
+        if (!spotNumber) return;
+
+        console.log("=== TESTE MANUAL DE CANCELAMENTO ===");
+        
+        const requestData = {
+            usuarioId: usuarioId,
+            numeroVaga: spotNumber.toUpperCase()
+        };
+
+        console.log("Enviando:", requestData);
+
+        try {
+            const response = await fetch("http://localhost:8080/api/reservas/cancelar", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(requestData)
+            });
+
+            const data = await response.json();
+            console.log("Resposta completa:", data);
+            
+            alert(`TESTE CANCELAMENTO:\nStatus: ${response.status}\nSucesso: ${data.success}\nMensagem: ${data.mensagem}`);
+            
+        } catch (error) {
+            console.error("Erro no teste:", error);
+            alert("Erro no teste: " + error.message);
+        }
+    };
+
+    // Função para debug das reservas
+    window.debugReservations = function() {
+        const reservations = JSON.parse(localStorage.getItem('activeReservations') || '{}');
+        console.log('=== DEBUG RESERVAS ===');
+        console.log('Reservas ativas:', reservations);
+        console.log('Total de reservas:', Object.keys(reservations).length);
+        for (const [spot, reservation] of Object.entries(reservations)) {
+            const expired = reservation.expiryTime < Date.now();
+            console.log(`Vaga ${spot}:`, {
+                expirada: expired,
+                expira: new Date(reservation.expiryTime).toLocaleString(),
+                placa: reservation.placaVeiculo,
+                duração: reservation.duration + 'min'
+            });
+        }
+    };
+
+    // Adiciona CSS para notificações e chatbot se não existir
+    if (!document.querySelector('style[data-notifications]')) {
+        const style = document.createElement('style');
+        style.setAttribute('data-notifications', 'true');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.05); }
+                100% { transform: scale(1); }
+            }
+            .notification {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 12px 20px;
+                border-radius: 8px;
+                color: white;
+                font-weight: 500;
+                z-index: 1000;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                animation: slideIn 0.3s ease;
+            }
+            .notification.success { background: #16a34a; }
+            .notification.warning { background: #eab308; }
+            .notification.danger { background: #dc2626; }
+            .notification.info { background: #3b82f6; }
+
+            /* ==== CHATBOT ==== */
+            #chatbot-container {
+                position: fixed;
+                bottom: 90px;
+                right: 30px;
+                width: 380px;
+                height: 480px;
+                background: #ffffff;
+                border-radius: 16px;
+                box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+                overflow: hidden;
+                transform: scale(0);
+                opacity: 0;
+                transition: all 0.35s ease;
+                z-index: 9999;
+            }
+            #chatbot-container.active {
+                transform: scale(1);
+                opacity: 1;
+            }
+            #chatbot-toggle-button {
+                position: fixed;
+                bottom: 25px;
+                right: 25px;
+                width: 65px;
+                height: 65px;
+                border-radius: 50%;
+                background: #0078ff;
+                color: #fff;
+                border: none;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+                cursor: pointer;
+                font-size: 28px;
+                z-index: 10000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: transform 0.25s ease, background 0.3s;
+            }
+            #chatbot-toggle-button:hover {
+                transform: scale(1.1);
+                background: #005ed1;
+            }
+            #chatbot-frame {
+                width: 100%;
+                height: 100%;
+                border: none;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    // === CORREÇÃO FINAL: BOTÃO DO CHATBOT FUNCIONANDO ===
+    // Garante que o toggle seja ligado apenas após o DOM estar pronto
+    document.addEventListener("DOMContentLoaded", () => {
+        // Inicialização já é feita por initApp; aqui apenas liga comportamento do toggle do chatbot
+        const chatbotToggle = document.getElementById("chatbot-toggle-button");
+        const chatbotContainer = document.getElementById("chatbot-container");
+
+        if (chatbotToggle && chatbotContainer) {
+            // Adiciona listener seguro para alternar a visibilidade do container do chatbot
+            chatbotToggle.addEventListener("click", (evt) => {
+                evt.stopPropagation();
+                chatbotContainer.classList.toggle("active");
+                console.log("🤖 Chatbot:", chatbotContainer.classList.contains("active") ? "Aberto" : "Fechado");
+            });
+
+            // Fecha o chatbot se clicar fora dele
+            document.addEventListener("click", (ev) => {
+                const target = ev.target;
+                if (!chatbotContainer.contains(target) && !chatbotToggle.contains(target) && chatbotContainer.classList.contains("active")) {
+                    chatbotContainer.classList.remove("active");
+                }
+            });
+
+            // Evita que cliques dentro do chatbot fechem ele (se tiver conteúdo)
+            chatbotContainer.addEventListener("click", (ev) => {
+                ev.stopPropagation();
+            });
+
+        } else {
+            // Elementos não encontrados — mostra aviso no console para você verificar os IDs no HTML
+            console.warn("⚠️ Elementos do chatbot não foram encontrados no DOM.");
+            console.warn("   Certifique-se que existem elementos com IDs: #chatbot-toggle-button e #chatbot-container");
+            // (não forçamos criação de elementos para não mexer no layout automaticamente)
+        }
+    });
+
+    // Garante que o estilo do botão de cancelamento seja adicionado desde o início
+    addCancelButtonStyles();
+}
+
+</script>
+
+</body>
+</html>
